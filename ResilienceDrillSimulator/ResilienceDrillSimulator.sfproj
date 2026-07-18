@@ -46,6 +46,12 @@
   </PropertyGroup>
   <Import Project="$(ApplicationProjectTargetsPath)" Condition="Exists('$(ApplicationProjectTargetsPath)')" />
   <Import Project="..\packages\Microsoft.VisualStudio.Azure.Fabric.MSBuild.1.7.9\build\Microsoft.VisualStudio.Azure.Fabric.Application.targets" Condition="Exists('..\packages\Microsoft.VisualStudio.Azure.Fabric.MSBuild.1.7.9\build\Microsoft.VisualStudio.Azure.Fabric.Application.targets')" />
+    <!-- Restore ApplicationParameters files after build to prevent them from being cleared -->
+  <Target Name="RestoreApplicationParameters" AfterTargets="Build">
+    <Copy SourceFiles="ApplicationParameters\Local.1Node.xml" DestinationFiles="ApplicationPackageRoot\ApplicationParameters\Local.1Node.xml" />
+    <Copy SourceFiles="ApplicationParameters\Cloud.xml" DestinationFiles="ApplicationPackageRoot\ApplicationParameters\Cloud.xml" />
+    <Copy SourceFiles="ApplicationParameters\Local.5Node.xml" DestinationFiles="ApplicationPackageRoot\ApplicationParameters\Local.5Node.xml" Condition="Exists('ApplicationParameters\Local.5Node.xml')" />
+  </Target>
   <Target Name="ValidateMSBuildFiles" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('..\packages\Microsoft.VisualStudio.Azure.Fabric.MSBuild.1.7.9\build\Microsoft.VisualStudio.Azure.Fabric.Application.props')" Text="Unable to find the '..\packages\Microsoft.VisualStudio.Azure.Fabric.MSBuild.1.7.9\build\Microsoft.VisualStudio.Azure.Fabric.Application.props' file. Please restore the 'Microsoft.VisualStudio.Azure.Fabric.MSBuild' Nuget package." />
     <Error Condition="!Exists('..\packages\Microsoft.VisualStudio.Azure.Fabric.MSBuild.1.7.9\build\Microsoft.VisualStudio.Azure.Fabric.Application.targets')" Text="Unable to find the '..\packages\Microsoft.VisualStudio.Azure.Fabric.MSBuild.1.7.9\build\Microsoft.VisualStudio.Azure.Fabric.Application.targets' file. Please restore the 'Microsoft.VisualStudio.Azure.Fabric.MSBuild' Nuget package." />

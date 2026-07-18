@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resilience Drill Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 800px;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .status {
+            padding: 20px;
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #155e75;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .api-info {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .api-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .api-info code {
+            display: block;
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 5px 0;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+            overflow-x: auto;
+        }
+        .feature-list {
+            text-align: left;
+            margin: 30px 0;
+        }
+        .feature-list h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .feature-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 10px 0;
+            color: #666;
+            border-bottom: 1px solid #eee;
+        }
+        .feature-list li:before {
+            content: "✓ ";
+            color: #84fab0;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .footer {
+            margin-top: 30px;
+            color: #999;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Resilience Drill Simulator</h1>
+        <p class="subtitle">Chaos Engineering Platform</p>
+
+        <div class="status">
+            ✅ FrontendService is running!
+        </div>
+
+        <div class="api-info">
+            <h3>📡 API Endpoints</h3>
+            <code>GET /api/v1/health</code>
+            <code>GET /api/v1/cluster</code>
+            <code>POST /api/v1/simulation/run</code>
+            <code>GET /api/v1/simulation/results/{id}</code>
+            <code>GET /api/v1/reports/{reportId}</code>
+        </div>
+
+        <div class="feature-list">
+            <h3>✨ Features</h3>
+            <ul>
+                <li>Cluster failure simulation (AZ, Colo, Row, Nodes)</li>
+                <li>Real-time resilience assessment</li>
+                <li>Partition health analysis (Primary, Secondary, Quorum Loss)</li>
+                <li>Historical simulation reports</li>
+                <li>Interactive cluster visualization</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p>React UI will be served here. This is a placeholder.</p>
+            <p>Service Fabric Application | .NET 10</p>
+        </div>
+    </div>
+
+    <div id="root"></div>
+    <!-- React app will be loaded here -->
+    <!-- <script src="js/app.js"></script> -->
+</body>
+</html>

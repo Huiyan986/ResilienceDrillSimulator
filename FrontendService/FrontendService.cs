@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Fabric;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Server.HttpSys;
 using Microsoft.ServiceFabric.Services.Communication.Runtime;
 using Microsoft.ServiceFabric.Services.Runtime;
 
@@ -19,33 +20,96 @@ namespace FrontendService
         { }
 
         /// <summary>
-        /// Optional override to create listeners (e.g., TCP, HTTP) for this service replica to handle client or user requests.
+        /// Optional override to create listeners for this service instance.
+        /// Implements HTTP listener for ASP.NET Core.
         /// </summary>
         /// <returns>A collection of listeners.</returns>
         protected override IEnumerable<ServiceInstanceListener> CreateServiceInstanceListeners()
         {
-            return new ServiceInstanceListener[0];
+            return new ServiceInstanceListener[]
+            {
+                new ServiceInstanceListener(
+                    context => new HttpSysCommunicationListener(context),
+                    "HttpListener")
+            };
         }
 
         /// <summary>
         /// This is the main entry point for your service instance.
+        /// For a stateless service, RunAsync is optional and used for background operations.
         /// </summary>
-        /// <param name="cancellationToken">Canceled when Service Fabric needs to shut down this service instance.</param>
         protected override async Task RunAsync(CancellationToken cancellationToken)
         {
-            // TODO: Replace the following sample code with your own logic 
-            //       or remove this RunAsync override if it's not needed in your service.
+            ServiceEventSource.Current.ServiceMessage(
+                this.Context,
+                "FrontendService is running. HTTP listener is active.");
 
-            long iterations = 0;
+            // Keep the service alive and listen for cancellation
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+        }
+    }
 
-            while (true)
+    /// <summary>
+    /// Communication listener that creates an HttpSys server for ASP.NET Core.
+    /// </summary>
+    internal sealed class HttpSysCommunicationListener : ICommunicationListener
+    {
+        private readonly StatelessServiceContext _serviceContext;
+        private IWebHost? _webHost;
+
+        public HttpSysCommunicationListener(StatelessServiceContext serviceContext)
+        {
+            _serviceContext = serviceContext;
+        }
+
+        public Task<string> OpenAsync(CancellationToken cancellationToken)
+        {
+            try
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                const int port = 8081;
 
-                ServiceEventSource.Current.ServiceMessage(this.Context, "Working-{0}", ++iterations);
+                _webHost = new WebHostBuilder()
+                    .UseHttpSys(options =>
+                    {
+                        options.UrlPrefixes.Add($"http://+:{port}");
+                        options.MaxConnections = null;
+                    })
+                    .UseStartup<Startup>()
+                    .Build();
 
-                await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+                _webHost.Start();
+
+                var publishAddress = $"http://{_serviceContext.NodeContext.IPAddressOrFQDN}:{port}";
+                ServiceEventSource.Current.ServiceMessage(
+                    _serviceContext,
+                    "Listening on {0}",
+                    publishAddress);
+
+                return Task.FromResult(publishAddress);
             }
+            catch (Exception e)
+            {
+                ServiceEventSource.Current.ServiceHostInitializationFailed(e.ToString());
+                throw;
+            }
+        }
+
+        public Task CloseAsync(CancellationToken cancellationToken)
+        {
+            ServiceEventSource.Current.ServiceMessage(_serviceContext, "Closing HTTP listener");
+
+            if (_webHost is not null)
+            {
+                return _webHost.StopAsync(cancellationToken);
+            }
+
+            return Task.CompletedTask;
+        }
+
+        public void Abort()
+        {
+            ServiceEventSource.Current.ServiceMessage(_serviceContext, "Aborting HTTP listener");
+            _webHost?.Dispose();
         }
     }
 }
