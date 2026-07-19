@@ -4,6 +4,7 @@
     <Platform Name="x64" />
   </Configurations>
   <Project Path="ClusterStoreService/ClusterStoreService.csproj" />
+  <Project Path="FrontendService.Tests/FrontendService.Tests.csproj" />
   <Project Path="FrontendService/FrontendService.csproj" />
   <Project Path="ReportStoreService/ReportStoreService.csproj" />
   <Project Path="ResilienceDrill.Models/ResilienceDrill.Models.csproj" />
