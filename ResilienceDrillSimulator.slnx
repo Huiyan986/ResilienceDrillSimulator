@@ -6,6 +6,7 @@
   <Project Path="ClusterStoreService/ClusterStoreService.csproj" />
   <Project Path="FrontendService/FrontendService.csproj" />
   <Project Path="ReportStoreService/ReportStoreService.csproj" />
+  <Project Path="ResilienceDrill.Models/ResilienceDrill.Models.csproj" />
   <Project Path="ResilienceDrillSimulator/ResilienceDrillSimulator.sfproj">
     <Platform Project="x64" />
     <Build />

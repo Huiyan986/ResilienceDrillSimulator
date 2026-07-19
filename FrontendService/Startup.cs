@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using FrontendService.Data;
+using FrontendService.Engine;
+using FrontendService.Services;
 
 namespace FrontendService
 {
@@ -16,6 +19,18 @@ namespace FrontendService
 
             // Register custom caching service
             services.AddSingleton<ISimulationCache, SimulationMemoryCache>();
+
+            // Register cluster data provider
+            services.AddSingleton<SampleClusterProvider>();
+
+            // Register engine components
+            services.AddSingleton<FailureInjectionEngine>();
+            services.AddSingleton<ReadinessCalculator>();
+            services.AddSingleton<ResilienceScopeAnalyzer>();
+            services.AddSingleton<DrillReportGenerator>();
+
+            // Register simulation orchestration service
+            services.AddSingleton<ISimulationService, SimulationService>();
         }
 
         public void Configure(IApplicationBuilder app, IHostingEnvironment env)
