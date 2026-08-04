@@ -18,7 +18,7 @@ public class HealthAndClusterApiTests
     [TestMethod]
     public async Task Health_Returns200_AndHealthyStatus()
     {
-        var resp = await _fx.Client.GetAsync("/api/v1/health");
+        var resp = await _fx.Client.GetAsync("/health");
         Assert.AreEqual(HttpStatusCode.OK, resp.StatusCode);
 
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());

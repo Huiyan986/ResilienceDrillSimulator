@@ -3,6 +3,7 @@ using System;
 using System.Net.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Hosting;
 
 namespace FrontendService.Tests.Integration;
 
@@ -11,21 +12,31 @@ namespace FrontendService.Tests.Integration;
 /// </summary>
 internal sealed class ApiTestServerFixture : IDisposable
 {
+    private readonly IHost _host;
+
     public TestServer Server { get; }
     public HttpClient Client { get; }
 
     public ApiTestServerFixture()
     {
-        var builder = new WebHostBuilder()
-            .UseStartup<FrontendService.Startup>();
+        // ASP.NET Core 3.0+ pattern: build a generic host configured to use TestServer.
+        _host = new HostBuilder()
+            .ConfigureWebHost(webBuilder =>
+            {
+                webBuilder
+                    .UseTestServer()
+                    .UseStartup<FrontendService.Startup>();
+            })
+            .Build();
+        _host.Start();
 
-        Server = new TestServer(builder);
+        Server = _host.GetTestServer();
         Client = Server.CreateClient();
     }
 
     public void Dispose()
     {
         Client.Dispose();
-        Server.Dispose();
+        _host.Dispose();
     }
 }
