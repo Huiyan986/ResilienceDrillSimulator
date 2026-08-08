@@ -27,6 +27,18 @@ public class HealthAndClusterApiTests
     }
 
     [TestMethod]
+    public async Task ApiHealth_Returns200_AndHealthyStatusWithUptime()
+    {
+        var resp = await _fx.Client.GetAsync("/api/v1/health");
+        Assert.AreEqual(HttpStatusCode.OK, resp.StatusCode);
+
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        Assert.AreEqual("Healthy", doc.RootElement.GetProperty("status").GetString());
+        Assert.IsTrue(doc.RootElement.TryGetProperty("uptime", out _));
+        Assert.IsTrue(doc.RootElement.TryGetProperty("timestamp", out _));
+    }
+
+    [TestMethod]
     public async Task Cluster_Returns200_AndTopology()
     {
         var resp = await _fx.Client.GetAsync("/api/v1/cluster");

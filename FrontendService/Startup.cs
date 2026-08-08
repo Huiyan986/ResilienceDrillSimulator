@@ -23,6 +23,9 @@ namespace FrontendService
             // Register custom caching service
             services.AddSingleton<ISimulationCache, SimulationMemoryCache>();
 
+            // Register uptime source for the health endpoint (singleton = process lifetime)
+            services.AddSingleton<IAppUptime, AppUptime>();
+
             // Register cluster data provider
             services.AddSingleton<SampleClusterProvider>();
 
