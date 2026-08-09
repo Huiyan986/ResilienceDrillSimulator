@@ -1,14 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ApplicationManifest xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ApplicationTypeName="ResilienceDrillSimulatorType" ApplicationTypeVersion="1.0.0" xmlns="http://schemas.microsoft.com/2011/01/fabric">
-  <Parameters>
-    <Parameter Name="FrontendService_InstanceCount" DefaultValue="-1" />
-    <Parameter Name="ClusterStoreService_PartitionCount" DefaultValue="1" />
-    <Parameter Name="ClusterStoreService_MinReplicaSetSize" DefaultValue="1" />
-    <Parameter Name="ClusterStoreService_TargetReplicaSetSize" DefaultValue="1" />
-    <Parameter Name="ReportStoreService_PartitionCount" DefaultValue="1" />
-    <Parameter Name="ReportStoreService_MinReplicaSetSize" DefaultValue="1" />
-    <Parameter Name="ReportStoreService_TargetReplicaSetSize" DefaultValue="1" />
-  </Parameters>
+  <Parameters />
   <ServiceManifestImport>
     <ServiceManifestRef ServiceManifestName="ReportStoreServicePkg" ServiceManifestVersion="1.0.0" />
     <ConfigOverrides />
@@ -21,21 +13,4 @@
     <ServiceManifestRef ServiceManifestName="FrontendServicePkg" ServiceManifestVersion="1.0.0" />
     <ConfigOverrides />
   </ServiceManifestImport>
-  <DefaultServices>
-    <Service Name="FrontendService" ServicePackageActivationMode="ExclusiveProcess">
-      <StatelessService ServiceTypeName="FrontendServiceType" InstanceCount="[FrontendService_InstanceCount]">
-        <SingletonPartition />
-      </StatelessService>
-    </Service>
-    <Service Name="ClusterStoreService" ServicePackageActivationMode="ExclusiveProcess">
-      <StatefulService ServiceTypeName="ClusterStoreServiceType" TargetReplicaSetSize="[ClusterStoreService_TargetReplicaSetSize]" MinReplicaSetSize="[ClusterStoreService_MinReplicaSetSize]">
-        <UniformInt64Partition PartitionCount="[ClusterStoreService_PartitionCount]" LowKey="-9223372036854775808" HighKey="9223372036854775807" />
-      </StatefulService>
-    </Service>
-    <Service Name="ReportStoreService" ServicePackageActivationMode="ExclusiveProcess">
-      <StatefulService ServiceTypeName="ReportStoreServiceType" TargetReplicaSetSize="[ReportStoreService_TargetReplicaSetSize]" MinReplicaSetSize="[ReportStoreService_MinReplicaSetSize]">
-        <UniformInt64Partition PartitionCount="[ReportStoreService_PartitionCount]" LowKey="-9223372036854775808" HighKey="9223372036854775807" />
-      </StatefulService>
-    </Service>
-  </DefaultServices>
 </ApplicationManifest>

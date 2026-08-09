@@ -1,8 +1,8 @@
 using System;
 using System.Threading.Tasks;
-using FrontendService.Data;
 using FrontendService.Engine;
 using ResilienceDrill.Models;
+using ResilienceDrill.Models.Stores;
 
 namespace FrontendService.Services
 {
@@ -11,7 +11,8 @@ namespace FrontendService.Services
     /// </summary>
     public class SimulationService : ISimulationService
     {
-        private readonly SampleClusterProvider _clusterProvider;
+        private readonly IClusterStore _clusterStore;
+        private readonly IReportStore _reportStore;
         private readonly FailureInjectionEngine _injectionEngine;
         private readonly ReadinessCalculator _readinessCalculator;
         private readonly ResilienceScopeAnalyzer _scopeAnalyzer;
@@ -19,14 +20,16 @@ namespace FrontendService.Services
         private readonly ISimulationCache _cache;
 
         public SimulationService(
-            SampleClusterProvider clusterProvider,
+            IClusterStore clusterStore,
+            IReportStore reportStore,
             FailureInjectionEngine injectionEngine,
             ReadinessCalculator readinessCalculator,
             ResilienceScopeAnalyzer scopeAnalyzer,
             DrillReportGenerator reportGenerator,
             ISimulationCache cache)
         {
-            _clusterProvider = clusterProvider;
+            _clusterStore = clusterStore;
+            _reportStore = reportStore;
             _injectionEngine = injectionEngine;
             _readinessCalculator = readinessCalculator;
             _scopeAnalyzer = scopeAnalyzer;
@@ -39,8 +42,8 @@ namespace FrontendService.Services
         /// </summary>
         public async Task<DrillReport> RunSimulationAsync(FailureRequest request, bool includeResilienceAnalysis = false)
         {
-            // Get a fresh cluster
-            var cluster = _clusterProvider.GetCluster();
+            // Get a fresh cluster from the store
+            var cluster = await _clusterStore.GetClusterAsync();
 
             // Calculate baseline readiness (before failure)
             var beforeReadiness = _readinessCalculator.CalculateReadiness(cluster);
@@ -55,7 +58,7 @@ namespace FrontendService.Services
             ResilienceScope? resilienceAnalysis = null;
             if (includeResilienceAnalysis)
             {
-                var baselineCluster = _clusterProvider.GetCluster();
+                var baselineCluster = await _clusterStore.GetClusterAsync();
                 resilienceAnalysis = _scopeAnalyzer.AnalyzeResilience(baselineCluster);
             }
 
@@ -67,8 +70,8 @@ namespace FrontendService.Services
                 affectedResources,
                 resilienceAnalysis);
 
-            // Cache the report and readiness result
-            await _cache.SetAsync($"report:{report.Id}", report, TimeSpan.FromMinutes(30));
+            // Persist the report durably and cache the readiness result (30 min TTL)
+            await _reportStore.SaveReportAsync(report);
             await _cache.SetAsync($"result:{report.Id}", afterReadiness, TimeSpan.FromMinutes(30));
 
             return report;
@@ -83,11 +86,11 @@ namespace FrontendService.Services
         }
 
         /// <summary>
-        /// Retrieves a cached drill report by ID
+        /// Retrieves a stored drill report by ID
         /// </summary>
         public async Task<DrillReport?> GetReportAsync(string reportId)
         {
-            return await _cache.GetAsync<DrillReport>($"report:{reportId}");
+            return await _reportStore.GetReportAsync(reportId);
         }
     }
 }

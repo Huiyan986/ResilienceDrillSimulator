@@ -2,16 +2,25 @@ using System.Linq;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using FrontendService.Data;
 using FrontendService.Engine;
 using FrontendService.HealthChecks;
 using FrontendService.Services;
+using ResilienceDrill.Models.Stores;
 
 namespace FrontendService
 {
     public class Startup
     {
+        private readonly IConfiguration _configuration;
+
+        public Startup(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
         public void ConfigureServices(IServiceCollection services)
         {
             // Register MVC services
@@ -26,8 +35,24 @@ namespace FrontendService
             // Register uptime source for the health endpoint (singleton = process lifetime)
             services.AddSingleton<IAppUptime, AppUptime>();
 
-            // Register cluster data provider
+            // Register cluster data provider (used by the in-memory store fallback)
             services.AddSingleton<SampleClusterProvider>();
+
+            // Select the store implementations. When running inside a Service Fabric
+            // cluster set "UseStatefulStores=true" to route through Service Remoting;
+            // otherwise fall back to in-memory implementations (local/dev/tests).
+            var useStatefulStores =
+                _configuration?.GetValue<bool>("UseStatefulStores") ?? false;
+            if (useStatefulStores)
+            {
+                services.AddSingleton<IClusterStore, RemotingClusterStore>();
+                services.AddSingleton<IReportStore, RemotingReportStore>();
+            }
+            else
+            {
+                services.AddSingleton<IClusterStore, InMemoryClusterStore>();
+                services.AddSingleton<IReportStore, InMemoryReportStore>();
+            }
 
             // Register engine components
             services.AddSingleton<FailureInjectionEngine>();

@@ -1,6 +1,7 @@
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using FrontendService.Data;
 using ResilienceDrill.Models;
+using ResilienceDrill.Models.Stores;
 
 namespace FrontendService.Controllers
 {
@@ -11,11 +12,11 @@ namespace FrontendService.Controllers
     [ApiController]
     public class ClusterController : ControllerBase
     {
-        private readonly SampleClusterProvider _clusterProvider;
+        private readonly IClusterStore _clusterStore;
 
-        public ClusterController(SampleClusterProvider clusterProvider)
+        public ClusterController(IClusterStore clusterStore)
         {
-            _clusterProvider = clusterProvider;
+            _clusterStore = clusterStore;
         }
 
         /// <summary>
@@ -23,9 +24,9 @@ namespace FrontendService.Controllers
         /// Returns the current cluster topology with nodes and partitions
         /// </summary>
         [HttpGet]
-        public ActionResult<Cluster> GetCluster()
+        public async Task<ActionResult<Cluster>> GetCluster()
         {
-            var cluster = _clusterProvider.GetCluster();
+            var cluster = await _clusterStore.GetClusterAsync();
             return Ok(cluster);
         }
     }
