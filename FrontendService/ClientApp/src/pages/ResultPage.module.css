@@ -1,0 +1,159 @@
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topBar h2 {
+  margin: 0;
+}
+
+.backLink {
+  color: #6366f1;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.reportId {
+  color: #9ca3af;
+  font-size: 0.8rem;
+  margin: 4px 0 18px;
+  font-family: 'Courier New', monospace;
+}
+
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 2px 10px rgba(31, 41, 51, 0.08);
+  margin-bottom: 16px;
+}
+
+.card h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: #374151;
+}
+
+.comparison {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.comparison .card {
+  flex: 1;
+  text-align: center;
+  margin-bottom: 0;
+}
+
+.arrow {
+  font-size: 1.6rem;
+  color: #9ca3af;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+.ok {
+  color: #14532d;
+  background: #dcfce7;
+}
+
+.warn {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.bad {
+  color: #7f1d1d;
+  background: #fee2e2;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  gap: 2px;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.countNum {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1f2933;
+}
+
+.affLabel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #4b5563;
+  margin: 10px 0 6px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  background: #eef2ff;
+  color: #3730a3;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 0.74rem;
+  font-family: 'Courier New', monospace;
+}
+
+.muted {
+  color: #9ca3af;
+  font-size: 0.8rem;
+}
+
+.resItem {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.88rem;
+}
+
+.resItem .ok,
+.resItem .bad {
+  background: transparent;
+  font-weight: 600;
+}
+
+.tested {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.tested p {
+  margin: 2px 0;
+}
+
+.errorText {
+  color: #b91c1c;
+}

@@ -26,4 +26,26 @@
     <ProjectReference Include="..\ResilienceDrill.Models\ResilienceDrill.Models.csproj" />
   </ItemGroup>
 
+  <!-- Build the React/TypeScript SPA (ClientApp) into wwwroot as part of the .NET build. -->
+  <PropertyGroup>
+    <!-- Set BuildClientApp=false to skip the npm build (e.g. on CI without Node). -->
+    <BuildClientApp Condition="'$(BuildClientApp)' == ''">true</BuildClientApp>
+  </PropertyGroup>
+
+  <!-- Static SPA assets (deterministic filenames from Vite) packaged into the SF Code
+       package via the standard content output group. -->
+  <ItemGroup>
+    <Content Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="BuildClientApp"
+          BeforeTargets="AssignTargetPaths"
+          Condition="'$(BuildClientApp)' == 'true' And Exists('$(MSBuildProjectDirectory)\ClientApp\package.json')">
+    <Message Importance="high" Text="Installing ClientApp npm dependencies..." />
+    <Exec Command="npm install" WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp"
+          Condition="!Exists('$(MSBuildProjectDirectory)\ClientApp\node_modules')" />
+    <Message Importance="high" Text="Building ClientApp (Vite) into wwwroot..." />
+    <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp" />
+  </Target>
+
 </Project>

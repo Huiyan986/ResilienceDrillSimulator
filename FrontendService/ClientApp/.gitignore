@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+
+# Vite / TypeScript build caches
+dist/
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*

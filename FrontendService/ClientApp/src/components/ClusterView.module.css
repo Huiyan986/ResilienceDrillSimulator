@@ -1,0 +1,134 @@
+.cluster {
+  background: #fff;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 2px 10px rgba(31, 41, 51, 0.08);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
+.clusterId {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.meta {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.az {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.azTitle {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  color: #374151;
+}
+
+.coloRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.colo {
+  flex: 1 1 220px;
+  background: #f9fafb;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.coloTitle {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.rowGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.rowLabel {
+  font-size: 0.72rem;
+  color: #9ca3af;
+  min-width: 44px;
+}
+
+.nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  font-size: 0.75rem;
+  color: #0c4a6e;
+}
+
+.nodeName {
+  font-weight: 600;
+}
+
+.nodePrimary {
+  background: #dcfce7;
+  border-color: #4ade80;
+  color: #14532d;
+}
+
+.nodeLost {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #7f1d1d;
+  text-decoration: line-through;
+}
+
+.badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  background: #16a34a;
+  color: #fff;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+}
