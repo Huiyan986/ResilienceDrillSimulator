@@ -35,8 +35,14 @@
 # 部署 Release 配置
 .\deploy-local.ps1 -Configuration Release
 
-# 滚动升级（不删除现有应用，保留状态；见下方说明）
-.\deploy-local.ps1 -Upgrade
+# 5 节点集群：有状态服务用 3 副本
+.\deploy-local.ps1 -ReplicaSetSize 3
+
+# 自定义 ReportStoreService 分区数（默认 3）
+.\deploy-local.ps1 -ReportPartitionCount 5
+
+# 滚动升级（保留状态，逐 UD 更新）—— 必须给新版本号
+.\deploy-local.ps1 -Upgrade -NewVersion 1.0.1
 ```
 
 ### 脚本流程
@@ -58,7 +64,10 @@
 | `-ApplicationTypeVersion` | `1.0.0` | 清理时匹配的类型版本 |
 | `-ClusterEndpoint` | `localhost:19000` | 集群连接端点 |
 | `-SkipBuild` | 关 | 跳过 MSBuild 打包 |
-| `-Upgrade` | 关 | 走滚动升级而非删旧装新 |
+| `-Upgrade` | 关 | 走滚动升级而非删旧装新（需配合 `-NewVersion`） |
+| `-NewVersion` | 无 | 打包前统一抬升 App + 3 个 ServiceManifest 的 Version/Code/Config；`-Upgrade` 必填 |
+| `-ReplicaSetSize` | `1` | 有状态服务副本数（单节点用 1，5 节点用 3） |
+| `-ReportPartitionCount` | `3` | `ReportStoreService` 的分区数（演示 SF 分区） |
 | `-SdkModule` | SDK 默认路径 | `ServiceFabricSDK.psm1` 路径 |
 
 > 如果你的 VS 或 SDK 装在非默认路径，请调整脚本顶部的 `$msbuild` 变量或 `-SdkModule` 参数。
@@ -75,27 +84,69 @@
 | 适用场景 | 开发阶段快速迭代 | 模拟生产升级 / 需要保状态 |
 
 ### 使用 `-Upgrade` 前必须递增版本号
-Service Fabric 升级要求新包的版本**高于**已注册版本。改完代码后，按改动范围递增以下 `Version`：
-- 改了某个服务的代码/配置 → 提高该服务 `PackageRoot\ServiceManifest.xml` 里对应
-  `CodePackage` / `ConfigPackage` 的 `Version`，以及 `ServiceManifest` 自身的 `Version`；
-- 在 `ApplicationPackageRoot\ApplicationManifest.xml` 中，把对应 `ServiceManifestRef` 的
-  `ServiceManifestVersion` 同步更新，并提高 `ApplicationTypeVersion`。
+Service Fabric 升级要求新包的版本**高于**已注册版本。脚本用 `-NewVersion` **自动统一抬升**所有相关版本，无需手改多处：
 
-然后运行：
 ```powershell
-.\deploy-local.ps1 -Upgrade
+.\deploy-local.ps1 -Upgrade -NewVersion 1.0.1
 ```
-升级为**监视式**（`Monitored` + `FailureAction=Rollback`）：健康检查不通过会自动回滚。
+
+`-NewVersion` 会在打包前用 `Set-ManifestVersions` 正则重写：
+- `ApplicationPackageRoot\ApplicationManifest.xml` 的 `ApplicationTypeVersion` 与三个 `ServiceManifestVersion`；
+- 每个 `PackageRoot\ServiceManifest.xml` 的 `ServiceManifest` `Version` + `CodePackage` + `ConfigPackage`。
+
+即使代码未变，版本号不同即可触发滚动升级（经典升级演示）。升级为**监视式**（`Monitored` + `FailureAction=Rollback` + 健康检查窗口）：健康检查不通过会自动回滚。忘了给 `-NewVersion` 会直接报错提示。
 
 ---
 
-## 验证部署
+## 验证与观测
+
+### 部署状态
 ```powershell
 Connect-ServiceFabricCluster localhost:19000
 Get-ServiceFabricApplication            # ApplicationStatus 应为 Ready
+Get-ServiceFabricService -ApplicationName fabric:/ResilienceDrillSimulator
 ```
 - Service Fabric Explorer：<http://localhost:19080/Explorer>
-- FrontendService 健康检查：<http://localhost:8081/api/v1/health>
+- 部署脚本末尾会自动创建并列出三个服务（`FrontendService` / `ClusterStoreService` / `ReportStoreService`）。
+
+### 应用入口与 API
+| 入口 | 地址 | 说明 |
+|------|------|------|
+| Web UI（SPA） | <http://localhost:8081/> | 演练页 `/`、集群配置页 `/config`、结果页 `/result/:id` |
+| 健康检查 | <http://localhost:8081/api/v1/health> | 原始 JSON（给探针用） |
+| 集群拓扑 | `GET /api/v1/cluster` | 当前活动拓扑 |
+| 运行演练 | `POST /api/v1/simulation/run` | body: `FailureRequest`（`failureType` 为数字枚举 AZ=0/Colo=1/Row=2/Nodes=3） |
+| 取报告 | `GET /api/v1/reports/{id}` | 经分区哈希路由存取 |
+| 拓扑管理 | `GET/POST/DELETE /api/v1/cluster/topologies[/{name}]`、`PUT /api/v1/cluster/active/{name}` | 多套命名拓扑 |
+| 升级进度 | `GET /api/v1/cluster/upgrade-status` | 只读；非集群环境返回 `available=false` |
+
+### 观测滚动升级
+升级期间**新旧版本共存、逐 UD 替换**，观测方式分两段：
+
+**升级中**（不依赖被升级的应用本身）：
+```powershell
+$u = Get-ServiceFabricApplicationUpgrade -ApplicationName fabric:/ResilienceDrillSimulator
+"$($u.UpgradeState)  当前UD=$($u.CurrentUpgradeDomainProgress.UpgradeDomainName)  目标=$($u.TargetApplicationTypeVersion)"
+```
+可看到 `RollingForwardInProgress` 逐步走过 UD0 → UD1 → UD2 → …（每 UD 间有健康检查停顿）；或在 SFX 里观察。
+
+> 注意：升级进行中访问 `GET /api/v1/cluster/upgrade-status` 可能返回 SPA 的 `index.html`——因为**当时运行的 FrontendService 仍是旧版**（尚未升级到含该端点的新版本）。这是滚动升级的正常现象。
+
+**升级后**（FrontendService 已是新版）：
+```powershell
+Invoke-RestMethod http://localhost:8081/api/v1/cluster/upgrade-status
+# available=True state=RollingForwardCompleted target=1.0.1 completedUpgradeDomains=[0,1,2,3,4]
+```
+或在 Web UI 的 **Configure** 页底部看 Upgrade Status 面板（每 5s 轮询，展示 UD 进度条）。
+
+> 单节点集群只有一个 UD，看不到逐 UD 走查；5 节点集群可完整看到 UD0–4 推进。
+
+### 检查分区
+`ReportStoreService` 已分为多分区（默认 3）：
+```powershell
+Get-ServiceFabricPartition -ServiceName fabric:/ResilienceDrillSimulator/ReportStoreService
+```
+在 SFX 里展开 `ReportStoreService` 也能看到多个 partition，而 `ClusterStoreService` 只有 1 个。同一 `reportId` 经稳定哈希恒定路由到同一分区（多份报告写入后仍能按 id 全部取回即证明路由正确）。
 
 ---
 

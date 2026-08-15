@@ -26,5 +26,20 @@ namespace FrontendService.Services
         public Task<Cluster> GetClusterAsync() => CreateProxy().GetClusterAsync();
 
         public Task SaveClusterAsync(Cluster cluster) => CreateProxy().SaveClusterAsync(cluster);
+
+        public Task<IReadOnlyList<string>> ListTopologyNamesAsync() =>
+            CreateProxy().ListTopologyNamesAsync();
+
+        public Task<Cluster?> GetTopologyAsync(string name) =>
+            CreateProxy().GetTopologyAsync(name);
+
+        public Task SaveTopologyAsync(string name, Cluster cluster) =>
+            CreateProxy().SaveTopologyAsync(name, cluster);
+
+        public Task DeleteTopologyAsync(string name) =>
+            CreateProxy().DeleteTopologyAsync(name);
+
+        public Task SetActiveTopologyAsync(string name) =>
+            CreateProxy().SetActiveTopologyAsync(name);
     }
 }

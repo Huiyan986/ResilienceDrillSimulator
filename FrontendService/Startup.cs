@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using FrontendService.Data;
 using FrontendService.Engine;
+using FrontendService.Engine.Placement;
 using FrontendService.HealthChecks;
 using FrontendService.Services;
 using ResilienceDrill.Models.Stores;
@@ -59,6 +60,16 @@ namespace FrontendService
             services.AddSingleton<ReadinessCalculator>();
             services.AddSingleton<ResilienceScopeAnalyzer>();
             services.AddSingleton<DrillReportGenerator>();
+
+            // Register replica placement strategies + topology builder/validator
+            services.AddSingleton<IReplicaPlacementStrategy, MaxAZSpreadPlacementStrategy>();
+            services.AddSingleton<IReplicaPlacementStrategy, PackByColoPlacementStrategy>();
+            services.AddSingleton<IReplicaPlacementStrategy, RandomPlacementStrategy>();
+            services.AddSingleton<ClusterBuilder>();
+            services.AddSingleton<ClusterSpecValidator>();
+
+            // Read-only SF upgrade progress provider (observability)
+            services.AddSingleton<IUpgradeStatusProvider, UpgradeStatusProvider>();
 
             // Register simulation orchestration service
             services.AddSingleton<ISimulationService, SimulationService>();

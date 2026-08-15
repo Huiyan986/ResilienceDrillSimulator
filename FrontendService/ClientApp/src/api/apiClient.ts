@@ -1,9 +1,11 @@
 import type {
   Cluster,
+  ClusterSpec,
   DrillReport,
   FailureRequest,
   HealthStatus,
   ReadinessResult,
+  UpgradeStatus,
 } from './types';
 
 /** Thrown for any non-2xx response. `status` carries the HTTP status code. */
@@ -73,5 +75,56 @@ export const apiClient = {
     return request<DrillReport>(
       `${BASE}/reports/${encodeURIComponent(reportId)}`
     );
+  },
+
+  // --- Custom topology (Cluster Builder) ---
+
+  /** Validate + build a ClusterSpec and return the topology WITHOUT persisting. */
+  buildCluster(spec: ClusterSpec): Promise<Cluster> {
+    return request<Cluster>(`${BASE}/cluster/build`, {
+      method: 'POST',
+      body: JSON.stringify(spec),
+    });
+  },
+
+  /** List names of all saved named topologies. */
+  listTopologies(): Promise<string[]> {
+    return request<string[]>(`${BASE}/cluster/topologies`);
+  },
+
+  /** Get a saved named topology. */
+  getTopology(name: string): Promise<Cluster> {
+    return request<Cluster>(
+      `${BASE}/cluster/topologies/${encodeURIComponent(name)}`
+    );
+  },
+
+  /** Validate + build + save a ClusterSpec as a named topology. */
+  saveTopology(spec: ClusterSpec): Promise<Cluster> {
+    return request<Cluster>(`${BASE}/cluster/topologies`, {
+      method: 'POST',
+      body: JSON.stringify(spec),
+    });
+  },
+
+  /** Delete a named topology. */
+  deleteTopology(name: string): Promise<void> {
+    return request<void>(
+      `${BASE}/cluster/topologies/${encodeURIComponent(name)}`,
+      { method: 'DELETE' }
+    );
+  },
+
+  /** Make the named topology the active one used by simulations. */
+  setActiveTopology(name: string): Promise<void> {
+    return request<void>(
+      `${BASE}/cluster/active/${encodeURIComponent(name)}`,
+      { method: 'PUT' }
+    );
+  },
+
+  /** Read-only SF upgrade progress (Available=false when not in a cluster). */
+  getUpgradeStatus(): Promise<UpgradeStatus> {
+    return request<UpgradeStatus>(`${BASE}/cluster/upgrade-status`);
   },
 };

@@ -85,6 +85,13 @@ public class SimulationServiceTests
         }
 
         public Task SaveClusterAsync(Cluster cluster) => Task.CompletedTask;
+
+        public Task<IReadOnlyList<string>> ListTopologyNamesAsync() =>
+            Task.FromResult((IReadOnlyList<string>)new List<string>());
+        public Task<Cluster?> GetTopologyAsync(string name) => Task.FromResult<Cluster?>(null);
+        public Task SaveTopologyAsync(string name, Cluster cluster) => Task.CompletedTask;
+        public Task DeleteTopologyAsync(string name) => Task.CompletedTask;
+        public Task SetActiveTopologyAsync(string name) => Task.CompletedTask;
     }
 
     private sealed class FakeReportStore : IReportStore

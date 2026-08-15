@@ -23,6 +23,17 @@
   font-size: 1.2rem;
 }
 
+.configLink {
+  margin: -8px 0 16px;
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.configLink a {
+  color: #6366f1;
+  text-decoration: none;
+}
+
 .field {
   display: flex;
   flex-direction: column;

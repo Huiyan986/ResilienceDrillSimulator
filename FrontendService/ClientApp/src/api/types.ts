@@ -108,3 +108,53 @@ export interface HealthStatus {
   uptime: string;
   timestamp: string;
 }
+
+/** Replica placement strategy. Numeric to match backend enum serialization. */
+export enum PlacementStrategy {
+  MaxAZSpread = 0,
+  PackByColo = 1,
+  Random = 2,
+  Manual = 3,
+}
+
+export interface NodeGroupSpec {
+  az: string;
+  colo: string;
+  row: string;
+  count: number;
+  namePrefix?: string | null;
+}
+
+export interface ManualPlacement {
+  partitionId: string;
+  nodeNames: string[];
+}
+
+export interface AppSpec {
+  serviceName: string;
+  partitionCount: number;
+  targetReplicaSetSize: number;
+  strategy?: PlacementStrategy | null;
+  manualPlacements: ManualPlacement[];
+}
+
+export interface ClusterSpec {
+  name: string;
+  clusterId?: string | null;
+  nodeGroups: NodeGroupSpec[];
+  explicitNodes: Node[];
+  applications: AppSpec[];
+  defaultStrategy: PlacementStrategy;
+}
+
+export interface UpgradeStatus {
+  available: boolean;
+  inProgress: boolean;
+  upgradeState?: string | null;
+  targetAppTypeVersion?: string | null;
+  currentUpgradeDomain?: string | null;
+  completedUpgradeDomains: string[];
+  pendingUpgradeDomains: string[];
+  startTimestampUtc?: string | null;
+  failureReason?: string | null;
+}

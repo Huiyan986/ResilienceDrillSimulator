@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/apiClient';
 import { FailureType } from '../api/types';
 import type { Cluster, FailureRequest } from '../api/types';
@@ -105,6 +105,9 @@ export default function DrillPage() {
     <div className={styles.page}>
       <div className={styles.form}>
         <h2>Run a Resilience Drill</h2>
+        <p className={styles.configLink}>
+          Simulating the active topology. <Link to="/config">Configure cluster →</Link>
+        </p>
 
         <form onSubmit={onSubmit}>
           <label className={styles.field}>

@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using FrontendService.Data;
 using ResilienceDrill.Models;
@@ -13,6 +16,7 @@ namespace FrontendService.Services
     {
         private readonly SampleClusterProvider _provider;
         private Cluster? _override;
+        private readonly ConcurrentDictionary<string, Cluster> _topologies = new();
 
         public InMemoryClusterStore(SampleClusterProvider provider)
         {
@@ -30,6 +34,40 @@ namespace FrontendService.Services
         public Task SaveClusterAsync(Cluster cluster)
         {
             _override = cluster;
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<string>> ListTopologyNamesAsync()
+        {
+            IReadOnlyList<string> names = _topologies.Keys.OrderBy(k => k).ToList();
+            return Task.FromResult(names);
+        }
+
+        public Task<Cluster?> GetTopologyAsync(string name)
+        {
+            _topologies.TryGetValue(name, out var cluster);
+            return Task.FromResult(cluster is null ? null : SampleClusterFactory.CloneCluster(cluster));
+        }
+
+        public Task SaveTopologyAsync(string name, Cluster cluster)
+        {
+            _topologies[name] = cluster;
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteTopologyAsync(string name)
+        {
+            _topologies.TryRemove(name, out _);
+            return Task.CompletedTask;
+        }
+
+        public Task SetActiveTopologyAsync(string name)
+        {
+            if (!_topologies.TryGetValue(name, out var cluster))
+            {
+                throw new KeyNotFoundException($"Topology '{name}' not found.");
+            }
+            _override = SampleClusterFactory.CloneCluster(cluster);
             return Task.CompletedTask;
         }
     }

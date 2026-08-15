@@ -19,6 +19,7 @@ namespace ClusterStoreService
     internal sealed class ClusterStoreService : StatefulService, IClusterStore
     {
         private const string DictionaryName = "clusterTopology";
+        private const string TopologiesDictionaryName = "topologies";
         private const string ClusterKey = "current";
 
         public ClusterStoreService(StatefulServiceContext context)
@@ -95,6 +96,79 @@ namespace ClusterStoreService
 
             using var tx = StateManager.CreateTransaction();
             await dictionary.SetAsync(tx, ClusterKey, cluster);
+            await tx.CommitAsync();
+        }
+
+        /// <inheritdoc />
+        public async Task<IReadOnlyList<string>> ListTopologyNamesAsync()
+        {
+            var dictionary = await StateManager.GetOrAddAsync<IReliableDictionary<string, Cluster>>(TopologiesDictionaryName);
+
+            var names = new List<string>();
+            using var tx = StateManager.CreateTransaction();
+            var enumerable = await dictionary.CreateEnumerableAsync(tx);
+            using var enumerator = enumerable.GetAsyncEnumerator();
+            while (await enumerator.MoveNextAsync(CancellationToken.None))
+            {
+                names.Add(enumerator.Current.Key);
+            }
+
+            names.Sort(StringComparer.Ordinal);
+            return names;
+        }
+
+        /// <inheritdoc />
+        public async Task<Cluster?> GetTopologyAsync(string name)
+        {
+            var dictionary = await StateManager.GetOrAddAsync<IReliableDictionary<string, Cluster>>(TopologiesDictionaryName);
+
+            using var tx = StateManager.CreateTransaction();
+            var result = await dictionary.TryGetValueAsync(tx, name);
+            return result.HasValue ? result.Value : null;
+        }
+
+        /// <inheritdoc />
+        public async Task SaveTopologyAsync(string name, Cluster cluster)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("Topology name is required.", nameof(name));
+            }
+            if (cluster is null)
+            {
+                throw new ArgumentNullException(nameof(cluster));
+            }
+
+            var dictionary = await StateManager.GetOrAddAsync<IReliableDictionary<string, Cluster>>(TopologiesDictionaryName);
+
+            using var tx = StateManager.CreateTransaction();
+            await dictionary.SetAsync(tx, name, cluster);
+            await tx.CommitAsync();
+        }
+
+        /// <inheritdoc />
+        public async Task DeleteTopologyAsync(string name)
+        {
+            var dictionary = await StateManager.GetOrAddAsync<IReliableDictionary<string, Cluster>>(TopologiesDictionaryName);
+
+            using var tx = StateManager.CreateTransaction();
+            await dictionary.TryRemoveAsync(tx, name);
+            await tx.CommitAsync();
+        }
+
+        /// <inheritdoc />
+        public async Task SetActiveTopologyAsync(string name)
+        {
+            var topologies = await StateManager.GetOrAddAsync<IReliableDictionary<string, Cluster>>(TopologiesDictionaryName);
+            var current = await StateManager.GetOrAddAsync<IReliableDictionary<string, Cluster>>(DictionaryName);
+
+            using var tx = StateManager.CreateTransaction();
+            var result = await topologies.TryGetValueAsync(tx, name);
+            if (!result.HasValue)
+            {
+                throw new KeyNotFoundException($"Topology '{name}' not found.");
+            }
+            await current.SetAsync(tx, ClusterKey, result.Value);
             await tx.CommitAsync();
         }
     }

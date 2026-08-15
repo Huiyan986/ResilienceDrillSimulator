@@ -19,6 +19,24 @@
   font-size: 1.15rem;
 }
 
+.nav {
+  display: flex;
+  gap: 16px;
+  margin-left: 24px;
+  margin-right: auto;
+}
+
+.nav a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.nav a:hover {
+  color: #fff;
+}
+
 .health {
   display: inline-flex;
   align-items: center;
