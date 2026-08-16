@@ -13,33 +13,44 @@ namespace FrontendService.Engine.Placement
     {
         public PlacementStrategy Strategy => PlacementStrategy.MaxAZSpread;
 
-        public IReadOnlyList<Node> SelectNodes(IReadOnlyList<Node> nodes, int replicaCount)
+        public IReadOnlyList<Node> SelectNodes(IReadOnlyList<Node> nodes, int replicaCount, int partitionIndex = 0)
         {
             if (nodes.Count == 0 || replicaCount <= 0)
             {
                 return new List<Node>();
             }
 
-            // One queue per AZ so we can take a node from each AZ in turn.
-            var azQueues = nodes
+            // Group nodes by AZ, then interleave one node per AZ per pass so the
+            // ordering alternates AZs: [AZ1n1, AZ2n1, AZ3n1, AZ1n2, AZ2n2, ...].
+            var azLists = nodes
                 .GroupBy(n => n.AZ)
-                .Select(g => new Queue<Node>(g))
+                .Select(g => g.ToList())
                 .ToList();
 
-            var result = new List<Node>();
-            while (result.Count < replicaCount && azQueues.Any(q => q.Count > 0))
+            var ordered = new List<Node>(nodes.Count);
+            var maxLen = azLists.Max(l => l.Count);
+            for (var pass = 0; pass < maxLen; pass++)
             {
-                foreach (var queue in azQueues)
+                foreach (var list in azLists)
                 {
-                    if (result.Count >= replicaCount)
+                    if (pass < list.Count)
                     {
-                        break;
-                    }
-                    if (queue.Count > 0)
-                    {
-                        result.Add(queue.Dequeue());
+                        ordered.Add(list[pass]);
                     }
                 }
+            }
+
+            // Rotate the interleaved ordering by the partition index so each partition
+            // starts on a different AZ/node — this spreads primaries across the cluster
+            // and ensures every AZ/Colo/Row eventually hosts replicas.
+            var count = ordered.Count;
+            var take = Math.Min(replicaCount, count);
+            var start = ((partitionIndex % count) + count) % count;
+
+            var result = new List<Node>(take);
+            for (var k = 0; k < take; k++)
+            {
+                result.Add(ordered[(start + k) % count]);
             }
 
             return result;

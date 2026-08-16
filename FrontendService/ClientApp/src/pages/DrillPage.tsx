@@ -4,6 +4,7 @@ import { apiClient } from '../api/apiClient';
 import { FailureType } from '../api/types';
 import type { Cluster, FailureRequest } from '../api/types';
 import ClusterView from '../components/ClusterView';
+import UpgradeStatusPanel from '../components/UpgradeStatusPanel';
 import styles from './DrillPage.module.css';
 
 const FAILURE_OPTIONS: { value: FailureType; label: string }[] = [
@@ -55,14 +56,23 @@ export default function DrillPage() {
     [cluster, failureType]
   );
 
-  // Reset dependent inputs when the failure type changes.
+  const isNodes = failureType === FailureType.Nodes;
+
+  // Reset node selection when the failure type changes.
   useEffect(() => {
-    setFailure(values[0] ?? '');
     setNodeNames([]);
     setFormError(null);
-  }, [failureType]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [failureType]);
 
-  const isNodes = failureType === FailureType.Nodes;
+  // Keep the selected target in sync with the available values. The cluster loads
+  // asynchronously, so on first render `values` is empty and `failure` stays ''
+  // even though the <select> visually shows the first option. Default to the first
+  // value whenever the current selection is not among the available ones.
+  useEffect(() => {
+    if (!isNodes && values.length > 0 && !values.includes(failure)) {
+      setFailure(values[0]);
+    }
+  }, [values, isNodes, failure]);
 
   function toggleNode(name: string) {
     setNodeNames((prev) =>
@@ -182,6 +192,7 @@ export default function DrillPage() {
         ) : (
           !loadError && <p>Loading cluster…</p>
         )}
+        <UpgradeStatusPanel />
       </div>
     </div>
   );

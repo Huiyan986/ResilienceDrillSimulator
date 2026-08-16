@@ -127,4 +127,36 @@ export const apiClient = {
   getUpgradeStatus(): Promise<UpgradeStatus> {
     return request<UpgradeStatus>(`${BASE}/cluster/upgrade-status`);
   },
+
+  /** Parse a ClusterManifest.xml into a topology preview (not persisted). */
+  importManifestPreview(
+    manifestXml: string,
+    name?: string
+  ): Promise<Cluster> {
+    return request<Cluster>(`${BASE}/cluster/import/preview`, {
+      method: 'POST',
+      body: JSON.stringify({ manifestXml, name }),
+    });
+  },
+
+  /** Parse a ClusterManifest.xml and save it as a named topology. */
+  importManifest(manifestXml: string, name?: string): Promise<Cluster> {
+    return request<Cluster>(`${BASE}/cluster/import`, {
+      method: 'POST',
+      body: JSON.stringify({ manifestXml, name }),
+    });
+  },
+
+  /** Recursively import all ClusterManifest.xml under a local folder path. */
+  importManifestFolder(
+    path: string
+  ): Promise<{ imported: string[]; errors: string[] }> {
+    return request<{ imported: string[]; errors: string[] }>(
+      `${BASE}/cluster/import/folder`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ path }),
+      }
+    );
+  },
 };

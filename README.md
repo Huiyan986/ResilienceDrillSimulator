@@ -110,15 +110,39 @@ Get-ServiceFabricService -ApplicationName fabric:/ResilienceDrillSimulator
 - 部署脚本末尾会自动创建并列出三个服务（`FrontendService` / `ClusterStoreService` / `ReportStoreService`）。
 
 ### 应用入口与 API
+
+> **能在浏览器直接打开的只有「GET + 无参数」的地址**（下方"可直接访问"两行）。其余是 API 描述（`方法 + 相对路径`），POST/PUT/DELETE 浏览器地址栏发不了，`{id}`/`{name}` 是需替换的占位符——请用 `curl` / `Invoke-RestMethod` / Postman 调用。
+
+**可直接在浏览器访问（GET）**
+
 | 入口 | 地址 | 说明 |
 |------|------|------|
 | Web UI（SPA） | <http://localhost:8081/> | 演练页 `/`、集群配置页 `/config`、结果页 `/result/:id` |
 | 健康检查 | <http://localhost:8081/api/v1/health> | 原始 JSON（给探针用） |
-| 集群拓扑 | `GET /api/v1/cluster` | 当前活动拓扑 |
-| 运行演练 | `POST /api/v1/simulation/run` | body: `FailureRequest`（`failureType` 为数字枚举 AZ=0/Colo=1/Row=2/Nodes=3） |
-| 取报告 | `GET /api/v1/reports/{id}` | 经分区哈希路由存取 |
-| 拓扑管理 | `GET/POST/DELETE /api/v1/cluster/topologies[/{name}]`、`PUT /api/v1/cluster/active/{name}` | 多套命名拓扑 |
-| 升级进度 | `GET /api/v1/cluster/upgrade-status` | 只读；非集群环境返回 `available=false` |
+| 集群拓扑 | <http://localhost:8081/api/v1/cluster> | 当前活动拓扑 |
+| 拓扑列表 | <http://localhost:8081/api/v1/cluster/topologies> | 已保存的命名拓扑名列表 |
+| 升级进度 | <http://localhost:8081/api/v1/cluster/upgrade-status> | 只读；非集群环境返回 `available=false` |
+
+**需要用 HTTP 客户端调用（非 GET 或带参数）**
+
+| 端点 | 方法 | 说明 |
+|------|------|------|
+| `/api/v1/simulation/run` | POST | body: `FailureRequest`（`failureType` 为数字枚举 AZ=0/Colo=1/Row=2/Nodes=3） |
+| `/api/v1/reports/{id}` | GET | `{id}` 替换为真实报告 id；经分区哈希路由存取 |
+| `/api/v1/cluster/topologies/{name}` | GET / DELETE | 取/删某命名拓扑 |
+| `/api/v1/cluster/topologies` | POST | body: `ClusterSpec`，保存命名拓扑 |
+| `/api/v1/cluster/active/{name}` | PUT | 切换活动拓扑 |
+
+示例（PowerShell）：
+```powershell
+# 运行一次 AZ1 故障演练，拿回报告
+$body = @{ failureType = 0; failure = "AZ1" } | ConvertTo-Json
+$r = Invoke-RestMethod http://localhost:8081/api/v1/simulation/run -Method Post -ContentType application/json -Body $body
+$r.id, $r.beforeReadinessPercent, $r.afterReadinessPercent
+
+# 按 id 取回报告
+Invoke-RestMethod "http://localhost:8081/api/v1/reports/$($r.id)"
+```
 
 ### 观测滚动升级
 升级期间**新旧版本共存、逐 UD 替换**，观测方式分两段：

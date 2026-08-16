@@ -23,16 +23,34 @@
 }
 
 .az {
-  border: 1px solid #e5e7eb;
+  border: 1px solid #c7d2fe;
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 12px;
+  background: #f5f7ff;
 }
 
 .azTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 10px;
   font-size: 0.95rem;
-  color: #374151;
+  font-weight: 700;
+  color: #3730a3;
+}
+
+/* Small type tag shown before an AZ/Colo/Row name so the hierarchy is explicit. */
+.kind {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #6366f1;
+  border-radius: 4px;
+  padding: 1px 5px;
 }
 
 .coloRow {
@@ -49,8 +67,12 @@
 }
 
 .coloTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0 0 8px;
   font-size: 0.85rem;
+  font-weight: 600;
   color: #4b5563;
 }
 
@@ -62,9 +84,12 @@
 }
 
 .rowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 0.72rem;
-  color: #9ca3af;
-  min-width: 44px;
+  color: #6b7280;
+  min-width: 70px;
 }
 
 .nodes {

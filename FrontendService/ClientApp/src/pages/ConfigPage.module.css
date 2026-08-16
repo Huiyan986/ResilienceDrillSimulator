@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  grid-template-columns: 420px 1fr;
+  grid-template-columns: 460px 1fr;
   gap: 20px;
   align-items: start;
 }
@@ -9,6 +9,137 @@
   .page {
     grid-template-columns: 1fr;
   }
+}
+
+/* --- Top bar + active badge --- */
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.topBar h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.activeBadge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #14532d;
+  background: #dcfce7;
+  border-radius: 999px;
+  padding: 3px 10px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Tabs --- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 14px;
+}
+
+.tab,
+.tabActive {
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #6b7280;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab:hover {
+  color: #374151;
+}
+
+.tabActive {
+  color: #4f46e5;
+  font-weight: 600;
+  border-bottom-color: #6366f1;
+}
+
+.divider {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.78rem;
+  margin: 14px 0;
+  position: relative;
+}
+
+.fieldHint {
+  color: #9ca3af;
+  font-size: 0.74rem;
+  margin-top: 4px;
+}
+
+.muted {
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+/* --- Saved list --- */
+.savedList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.savedList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #eef0f4;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+
+.savedActive {
+  border-color: #86efac !important;
+  background: #f0fdf4;
+}
+
+.savedName {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Courier New', monospace;
+}
+
+.activeTag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #fff;
+  background: #16a34a;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.savedList li button {
+  border: none;
+  background: #eef2ff;
+  color: #3730a3;
+  border-radius: 6px;
+  padding: 4px 9px;
+  cursor: pointer;
+  font-size: 0.76rem;
+}
+
+.savedList li button.del {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .form {
@@ -201,4 +332,16 @@
 
 .hint {
   color: #9ca3af;
+}
+
+.manifestBox {
+  width: 100%;
+  min-height: 120px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.78rem;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  resize: vertical;
+  margin-bottom: 8px;
 }

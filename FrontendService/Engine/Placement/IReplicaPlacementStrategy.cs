@@ -21,11 +21,17 @@ namespace FrontendService.Engine.Placement
         /// </summary>
         /// <param name="nodes">Candidate nodes (the full cluster node set).</param>
         /// <param name="replicaCount">Desired replica count (target replica set size).</param>
+        /// <param name="partitionIndex">
+        /// Zero-based index of the partition being placed. Implementations rotate their
+        /// selection by this value so consecutive partitions spread their replicas
+        /// (and primaries) across the whole cluster instead of concentrating on the
+        /// same nodes. Defaults to 0 (no rotation).
+        /// </param>
         /// <returns>
         /// The chosen nodes in replica order. When <paramref name="replicaCount"/>
         /// exceeds the number of available nodes, the result is capped to the
         /// available nodes (graceful degradation).
         /// </returns>
-        IReadOnlyList<Node> SelectNodes(IReadOnlyList<Node> nodes, int replicaCount);
+        IReadOnlyList<Node> SelectNodes(IReadOnlyList<Node> nodes, int replicaCount, int partitionIndex = 0);
     }
 }

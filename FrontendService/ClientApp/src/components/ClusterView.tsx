@@ -72,14 +72,23 @@ export default function ClusterView({ cluster, affectedNodes }: ClusterViewProps
 
       {groups.map((az) => (
         <section key={az.az} className={styles.az}>
-          <h3 className={styles.azTitle}>{az.az}</h3>
+          <h3 className={styles.azTitle}>
+            <span className={styles.kind}>AZ</span>
+            {az.az}
+          </h3>
           <div className={styles.coloRow}>
             {az.colos.map((colo) => (
               <div key={colo.colo} className={styles.colo}>
-                <h4 className={styles.coloTitle}>{colo.colo}</h4>
+                <h4 className={styles.coloTitle}>
+                  <span className={styles.kind}>Colo</span>
+                  {colo.colo}
+                </h4>
                 {colo.rows.map((row) => (
                   <div key={row.row} className={styles.rowGroup}>
-                    <span className={styles.rowLabel}>{row.row}</span>
+                    <span className={styles.rowLabel}>
+                      <span className={styles.kind}>Row</span>
+                      {row.row && row.row.trim() ? row.row : '—'}
+                    </span>
                     <div className={styles.nodes}>
                       {row.nodes.map((node) => {
                         const lost = node.isLost || affectedNodes?.has(node.name);
@@ -94,7 +103,7 @@ export default function ClusterView({ cluster, affectedNodes }: ClusterViewProps
                             ]
                               .filter(Boolean)
                               .join(' ')}
-                            title={`${node.name} (${node.az}/${node.colo}/${node.row})${
+                            title={`${node.name} (AZ=${node.az} / Colo=${node.colo} / Row=${node.row})${
                               lost ? ' — LOST' : ''
                             }`}
                           >

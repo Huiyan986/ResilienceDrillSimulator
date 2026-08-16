@@ -55,7 +55,7 @@ namespace FrontendService.Engine
 
                     var placedNodes = PlaceReplicas(
                         effectiveStrategy, app, partitionId,
-                        cluster.Nodes, nodeByName, app.TargetReplicaSetSize);
+                        cluster.Nodes, nodeByName, app.TargetReplicaSetSize, i - 1);
 
                     for (int r = 0; r < placedNodes.Count; r++)
                     {
@@ -150,7 +150,8 @@ namespace FrontendService.Engine
             string partitionId,
             IReadOnlyList<Node> allNodes,
             IReadOnlyDictionary<string, Node> nodeByName,
-            int replicaCount)
+            int replicaCount,
+            int partitionIndex)
         {
             if (strategy == PlacementStrategy.Manual)
             {
@@ -172,10 +173,10 @@ namespace FrontendService.Engine
 
                 // Manual data missing/invalid for this partition — degrade to spread.
                 return ResolveStrategy(PlacementStrategy.MaxAZSpread)
-                    .SelectNodes(allNodes, replicaCount);
+                    .SelectNodes(allNodes, replicaCount, partitionIndex);
             }
 
-            return ResolveStrategy(strategy).SelectNodes(allNodes, replicaCount);
+            return ResolveStrategy(strategy).SelectNodes(allNodes, replicaCount, partitionIndex);
         }
 
         private IReplicaPlacementStrategy ResolveStrategy(PlacementStrategy strategy)

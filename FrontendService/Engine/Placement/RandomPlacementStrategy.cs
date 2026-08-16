@@ -24,7 +24,7 @@ namespace FrontendService.Engine.Placement
 
         public PlacementStrategy Strategy => PlacementStrategy.Random;
 
-        public IReadOnlyList<Node> SelectNodes(IReadOnlyList<Node> nodes, int replicaCount)
+        public IReadOnlyList<Node> SelectNodes(IReadOnlyList<Node> nodes, int replicaCount, int partitionIndex = 0)
         {
             if (nodes.Count == 0 || replicaCount <= 0)
             {
@@ -32,8 +32,10 @@ namespace FrontendService.Engine.Placement
             }
 
             var take = Math.Min(replicaCount, nodes.Count);
+            // partitionIndex participates in the shuffle so different partitions pick
+            // different nodes (random placement already spreads across the cluster).
             return nodes
-                .OrderBy(_ => _random.Next())
+                .OrderBy(n => _random.Next() ^ (partitionIndex * 397) ^ n.Name.GetHashCode())
                 .Take(take)
                 .ToList();
         }

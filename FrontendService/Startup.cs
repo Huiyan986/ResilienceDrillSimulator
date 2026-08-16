@@ -67,6 +67,7 @@ namespace FrontendService
             services.AddSingleton<IReplicaPlacementStrategy, RandomPlacementStrategy>();
             services.AddSingleton<ClusterBuilder>();
             services.AddSingleton<ClusterSpecValidator>();
+            services.AddSingleton<ClusterManifestImporter>();
 
             // Read-only SF upgrade progress provider (observability)
             services.AddSingleton<IUpgradeStatusProvider, UpgradeStatusProvider>();
@@ -84,8 +85,18 @@ namespace FrontendService
 
         public void Configure(IApplicationBuilder app, IHostingEnvironment env)
         {
-            // Serve static files from wwwroot (React SPA)
-            app.UseStaticFiles();
+            // Serve static files from wwwroot (React SPA).
+            // The SPA assets use deterministic (non-hashed) filenames so browsers would
+            // cache them indefinitely and miss redeploys. Force revalidation with
+            // "no-cache" (ETag/Last-Modified round-trip): unchanged files return 304,
+            // changed files are re-fetched — so a normal refresh always shows the latest.
+            app.UseStaticFiles(new Microsoft.AspNetCore.Builder.StaticFileOptions
+            {
+                OnPrepareResponse = ctx =>
+                {
+                    ctx.Context.Response.Headers["Cache-Control"] = "no-cache, must-revalidate";
+                }
+            });
 
             // Enable endpoint routing (required by MapHealthChecks / MapControllers)
             app.UseRouting();

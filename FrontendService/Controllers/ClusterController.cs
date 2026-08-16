@@ -21,17 +21,20 @@ namespace FrontendService.Controllers
         private readonly ClusterBuilder _builder;
         private readonly ClusterSpecValidator _validator;
         private readonly IUpgradeStatusProvider _upgradeStatusProvider;
+        private readonly ClusterManifestImporter _manifestImporter;
 
         public ClusterController(
             IClusterStore clusterStore,
             ClusterBuilder builder,
             ClusterSpecValidator validator,
-            IUpgradeStatusProvider upgradeStatusProvider)
+            IUpgradeStatusProvider upgradeStatusProvider,
+            ClusterManifestImporter manifestImporter)
         {
             _clusterStore = clusterStore;
             _builder = builder;
             _validator = validator;
             _upgradeStatusProvider = upgradeStatusProvider;
+            _manifestImporter = manifestImporter;
         }
 
         /// <summary>
@@ -156,5 +159,123 @@ namespace FrontendService.Controllers
             var status = await _upgradeStatusProvider.GetUpgradeStatusAsync();
             return Ok(status);
         }
+
+        /// <summary>
+        /// POST /api/v1/cluster/import/preview
+        /// Parses a real SF ClusterManifest.xml (raw XML body) into a drill topology
+        /// WITHOUT persisting it. Node FaultDomains map to AZ/Colo/Row and a sample
+        /// application is auto-generated so drills can run.
+        /// </summary>
+        [HttpPost("import/preview")]
+        public ActionResult<Cluster> ImportPreview([FromBody] ManifestImportRequest request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.ManifestXml))
+            {
+                return BadRequest(new { error = "manifestXml is required" });
+            }
+
+            try
+            {
+                var parsed = _manifestImporter.ParseNodes(request.ManifestXml);
+                var cluster = _manifestImporter.BuildCluster(
+                    parsed, request.Name, request.PartitionCount, request.ReplicaSetSize);
+                return Ok(cluster);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// POST /api/v1/cluster/import
+        /// Parses a ClusterManifest.xml and saves it as a named topology.
+        /// </summary>
+        [HttpPost("import")]
+        public async Task<ActionResult<Cluster>> Import([FromBody] ManifestImportRequest request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.ManifestXml))
+            {
+                return BadRequest(new { error = "manifestXml is required" });
+            }
+
+            try
+            {
+                var parsed = _manifestImporter.ParseNodes(request.ManifestXml);
+                var cluster = _manifestImporter.BuildCluster(
+                    parsed, request.Name, request.PartitionCount, request.ReplicaSetSize);
+                var name = string.IsNullOrWhiteSpace(request.Name) ? parsed.ClusterName : request.Name!;
+                await _clusterStore.SaveTopologyAsync(name, cluster);
+                return Ok(cluster);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// POST /api/v1/cluster/import/folder
+        /// Recursively scans a local folder (e.g. a clone of the winfab-WARP config)
+        /// for ClusterManifest.xml files and imports each as a named topology.
+        /// Returns the names of the imported topologies.
+        /// </summary>
+        [HttpPost("import/folder")]
+        public async Task<ActionResult<IReadOnlyList<string>>> ImportFolder([FromBody] FolderImportRequest request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.Path))
+            {
+                return BadRequest(new { error = "path is required" });
+            }
+            if (!System.IO.Directory.Exists(request.Path))
+            {
+                return BadRequest(new { error = $"Directory not found: {request.Path}" });
+            }
+
+            var files = System.IO.Directory.EnumerateFiles(
+                request.Path, "ClusterManifest.xml", System.IO.SearchOption.AllDirectories);
+
+            var imported = new List<string>();
+            var errors = new List<string>();
+            foreach (var file in files)
+            {
+                try
+                {
+                    var xml = await System.IO.File.ReadAllTextAsync(file);
+                    var parsed = _manifestImporter.ParseNodes(xml);
+                    if (parsed.Nodes.Count == 0)
+                    {
+                        continue;
+                    }
+                    var cluster = _manifestImporter.BuildCluster(
+                        parsed, null, request.PartitionCount, request.ReplicaSetSize);
+                    await _clusterStore.SaveTopologyAsync(parsed.ClusterName, cluster);
+                    imported.Add(parsed.ClusterName);
+                }
+                catch (Exception ex)
+                {
+                    errors.Add($"{file}: {ex.Message}");
+                }
+            }
+
+            return Ok(new { imported, errors });
+        }
+    }
+
+    /// <summary>Request body for importing a single ClusterManifest.xml.</summary>
+    public sealed class ManifestImportRequest
+    {
+        public string ManifestXml { get; set; } = string.Empty;
+        public string? Name { get; set; }
+        public int PartitionCount { get; set; } = 8;
+        public int ReplicaSetSize { get; set; } = 3;
+    }
+
+    /// <summary>Request body for importing all manifests under a folder.</summary>
+    public sealed class FolderImportRequest
+    {
+        public string Path { get; set; } = string.Empty;
+        public int PartitionCount { get; set; } = 8;
+        public int ReplicaSetSize { get; set; } = 3;
     }
 }
