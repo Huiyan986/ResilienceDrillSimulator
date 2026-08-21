@@ -82,6 +82,13 @@ export interface ReadinessResult {
   partitionHealthDetails: PartitionHealth[];
 }
 
+export interface ScopeInstanceResult {
+  instance: string;
+  readinessPercent: number;
+  totalPartitions: number;
+  impactedPartitions: number;
+}
+
 export interface ResilienceScope {
   azResilient: boolean;
   coloResilient: boolean;
@@ -89,6 +96,9 @@ export interface ResilienceScope {
   testedAZs?: string[] | null;
   testedColos?: string[] | null;
   testedRows?: string[] | null;
+  azResults: ScopeInstanceResult[];
+  coloResults: ScopeInstanceResult[];
+  rowResults: ScopeInstanceResult[];
 }
 
 export interface DrillReport {

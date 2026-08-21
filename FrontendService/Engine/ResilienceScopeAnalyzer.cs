@@ -30,27 +30,32 @@ namespace FrontendService.Engine
             // Test AZ resilience
             var azNames = baselineCluster.Nodes.Select(n => n.AZ).Distinct().ToArray();
             scope.TestedAZs = azNames;
-            scope.AZResilient = TestScopeResilience(baselineCluster, FailureType.AZ, azNames);
+            scope.AZResults = TestScopeResilience(baselineCluster, FailureType.AZ, azNames);
+            scope.AZResilient = scope.AZResults.All(r => r.ReadinessPercent >= 100.0);
 
             // Test Colo resilience
             var coloNames = baselineCluster.Nodes.Select(n => n.Colo).Distinct().ToArray();
             scope.TestedColos = coloNames;
-            scope.ColoResilient = TestScopeResilience(baselineCluster, FailureType.Colo, coloNames);
+            scope.ColoResults = TestScopeResilience(baselineCluster, FailureType.Colo, coloNames);
+            scope.ColoResilient = scope.ColoResults.All(r => r.ReadinessPercent >= 100.0);
 
             // Test Row resilience
             var rowNames = baselineCluster.Nodes.Select(n => n.Row).Distinct().ToArray();
             scope.TestedRows = rowNames;
-            scope.RowResilient = TestScopeResilience(baselineCluster, FailureType.Row, rowNames);
+            scope.RowResults = TestScopeResilience(baselineCluster, FailureType.Row, rowNames);
+            scope.RowResilient = scope.RowResults.All(r => r.ReadinessPercent >= 100.0);
 
             return scope;
         }
 
         /// <summary>
-        /// Tests if the cluster can tolerate loss of any single instance in a scope
-        /// Returns true if ALL instances can be lost individually while maintaining 100% readiness
+        /// For each instance in a scope, fails that single instance and records the
+        /// remaining cluster readiness and how many partitions were impacted.
         /// </summary>
-        private bool TestScopeResilience(Cluster baselineCluster, FailureType failureType, string[] instances)
+        private List<ScopeInstanceResult> TestScopeResilience(Cluster baselineCluster, FailureType failureType, string[] instances)
         {
+            var results = new List<ScopeInstanceResult>();
+
             foreach (var instance in instances)
             {
                 // Clone the base cluster for this test
@@ -64,18 +69,19 @@ namespace FrontendService.Engine
                 };
                 _injectionEngine.InjectFailure(testCluster, request);
 
-                // Calculate readiness after failure
+                // Calculate readiness after failing this single instance
                 var readiness = _readinessCalculator.CalculateReadiness(testCluster);
 
-                // If readiness drops below 100%, this scope is NOT resilient
-                if (readiness.ReadinessPercent < 100.0)
+                results.Add(new ScopeInstanceResult
                 {
-                    return false;
-                }
+                    Instance = instance,
+                    ReadinessPercent = readiness.ReadinessPercent,
+                    TotalPartitions = readiness.TotalPartitions,
+                    ImpactedPartitions = readiness.TotalPartitions - readiness.HealthyPartitions
+                });
             }
 
-            // All instances passed — resilient
-            return true;
+            return results;
         }
 
         /// <summary>

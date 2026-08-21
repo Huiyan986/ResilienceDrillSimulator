@@ -1,6 +1,24 @@
 namespace ResilienceDrill.Models
 {
     /// <summary>
+    /// Readiness impact of losing a single instance within a scope (one AZ / Colo / Row).
+    /// </summary>
+    public class ScopeInstanceResult
+    {
+        /// <summary>The instance that was failed (e.g. "AZ1").</summary>
+        public string Instance { get; set; } = string.Empty;
+
+        /// <summary>Cluster readiness (%) remaining after this single instance fails.</summary>
+        public double ReadinessPercent { get; set; }
+
+        /// <summary>Total partitions in the cluster.</summary>
+        public int TotalPartitions { get; set; }
+
+        /// <summary>Partitions that became unhealthy (NoPrimary or QuorumLost) after the failure.</summary>
+        public int ImpactedPartitions { get; set; }
+    }
+
+    /// <summary>
     /// Assessment of cluster resilience across different failure scopes
     /// </summary>
     public class ResilienceScope
@@ -34,5 +52,20 @@ namespace ResilienceDrill.Models
         /// List of Row names tested
         /// </summary>
         public string[]? TestedRows { get; set; }
+
+        /// <summary>
+        /// Per-instance remaining readiness when each single AZ is failed.
+        /// </summary>
+        public List<ScopeInstanceResult> AZResults { get; set; } = new();
+
+        /// <summary>
+        /// Per-instance remaining readiness when each single Colo is failed.
+        /// </summary>
+        public List<ScopeInstanceResult> ColoResults { get; set; } = new();
+
+        /// <summary>
+        /// Per-instance remaining readiness when each single Row is failed.
+        /// </summary>
+        public List<ScopeInstanceResult> RowResults { get; set; } = new();
     }
 }

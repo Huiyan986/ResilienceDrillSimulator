@@ -3,6 +3,79 @@
   margin: 0 auto;
 }
 
+/* --- Resilience scope per-instance table --- */
+.scopeHint {
+  color: #6b7280;
+  font-size: 0.82rem;
+  margin: 0 0 12px;
+}
+
+.scopeGroup {
+  margin-bottom: 16px;
+}
+
+.scopeGroupHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.scopeTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.scopeTable th {
+  text-align: left;
+  color: #9ca3af;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.scopeTable td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #f8fafc;
+  vertical-align: middle;
+}
+
+.scopeInstance {
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  color: #1f2933;
+}
+
+.miniTrack {
+  display: inline-block;
+  width: 120px;
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.miniFill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.miniFill.ok {
+  background: #34d399;
+}
+.miniFill.warn {
+  background: #fbbf24;
+}
+.miniFill.bad {
+  background: #f87171;
+}
+
 .topBar {
   display: flex;
   justify-content: space-between;

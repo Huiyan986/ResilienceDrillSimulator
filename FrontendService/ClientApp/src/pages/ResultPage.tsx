@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { apiClient } from '../api/apiClient';
-import type { DrillReport, ResilienceScope } from '../api/types';
+import type { DrillReport, ResilienceScope, ScopeInstanceResult } from '../api/types';
 import styles from './ResultPage.module.css';
 
 function ReadinessBadge({ percent }: { percent: number }) {
@@ -10,13 +10,73 @@ function ReadinessBadge({ percent }: { percent: number }) {
   return <span className={`${styles.badge} ${tone}`}>{percent.toFixed(1)}%</span>;
 }
 
-function ResilienceRow({ label, ok }: { label: string; ok: boolean }) {
+function ScopeGroup({
+  label,
+  overallOk,
+  results,
+}: {
+  label: string;
+  overallOk: boolean;
+  results: ScopeInstanceResult[];
+}) {
+  if (!results || results.length === 0) {
+    return (
+      <div className={styles.resItem}>
+        <span>{label}</span>
+        <span className={overallOk ? styles.ok : styles.bad}>
+          {overallOk ? 'Resilient' : 'Not resilient'}
+        </span>
+      </div>
+    );
+  }
+
+  // Show weakest (lowest readiness) instances first.
+  const sorted = [...results].sort((a, b) => a.readinessPercent - b.readinessPercent);
+
   return (
-    <div className={styles.resItem}>
-      <span>{label}</span>
-      <span className={ok ? styles.ok : styles.bad}>
-        {ok ? 'Resilient' : 'Not resilient'}
-      </span>
+    <div className={styles.scopeGroup}>
+      <div className={styles.scopeGroupHead}>
+        <span>{label}</span>
+        <span className={overallOk ? styles.ok : styles.bad}>
+          {overallOk ? 'Resilient' : 'Not resilient'}
+        </span>
+      </div>
+      <table className={styles.scopeTable}>
+        <thead>
+          <tr>
+            <th>Fail</th>
+            <th>Readiness after</th>
+            <th>Impacted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((r) => {
+            const tone =
+              r.readinessPercent >= 100
+                ? styles.ok
+                : r.readinessPercent >= 50
+                ? styles.warn
+                : styles.bad;
+            return (
+              <tr key={r.instance}>
+                <td className={styles.scopeInstance}>{r.instance}</td>
+                <td>
+                  <div className={styles.miniTrack}>
+                    <div
+                      className={`${styles.miniFill} ${tone}`}
+                      style={{ width: `${Math.max(0, Math.min(100, r.readinessPercent))}%` }}
+                    />
+                  </div>
+                  <span className={tone}>{r.readinessPercent.toFixed(1)}%</span>
+                </td>
+                <td>
+                  {r.impactedPartitions}/{r.totalPartitions}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -25,14 +85,13 @@ function ResilienceSection({ scope }: { scope: ResilienceScope }) {
   return (
     <section className={styles.card}>
       <h3>Resilience Scope</h3>
-      <ResilienceRow label="Any single AZ" ok={scope.azResilient} />
-      <ResilienceRow label="Any single Colo" ok={scope.coloResilient} />
-      <ResilienceRow label="Any single Row" ok={scope.rowResilient} />
-      <div className={styles.tested}>
-        {scope.testedAZs?.length ? <p>Tested AZs: {scope.testedAZs.join(', ')}</p> : null}
-        {scope.testedColos?.length ? <p>Tested Colos: {scope.testedColos.join(', ')}</p> : null}
-        {scope.testedRows?.length ? <p>Tested Rows: {scope.testedRows.join(', ')}</p> : null}
-      </div>
+      <p className={styles.scopeHint}>
+        Remaining cluster readiness after losing each single AZ / Colo / Row
+        (weakest first).
+      </p>
+      <ScopeGroup label="Any single AZ" overallOk={scope.azResilient} results={scope.azResults} />
+      <ScopeGroup label="Any single Colo" overallOk={scope.coloResilient} results={scope.coloResults} />
+      <ScopeGroup label="Any single Row" overallOk={scope.rowResilient} results={scope.rowResults} />
     </section>
   );
 }
