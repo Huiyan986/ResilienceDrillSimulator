@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using FrontendService.Data;
 using FrontendService.Engine;
+using FrontendService.Engine.Analysis;
 using FrontendService.Services;
+using FrontendService.Services.Ai;
 using ResilienceDrill.Models;
 using ResilienceDrill.Models.Stores;
 
@@ -22,8 +24,14 @@ public class SimulationServiceTests
         var generator = new DrillReportGenerator();
         var cache = new SimulationMemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCache(
             new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
+        var insightBuilder = new DrillInsightBuilder(
+            new BlastRadiusAnalyzer(injection, readiness),
+            new PartitionRiskAnalyzer(),
+            new PlacementQualityAnalyzer());
+        var analyst = new RuleBasedDrillAnalyst();
 
-        return new SimulationService(clusterStore, reportStore, injection, readiness, scope, generator, cache);
+        return new SimulationService(
+            clusterStore, reportStore, injection, readiness, scope, generator, cache, insightBuilder, analyst);
     }
 
     [TestMethod]

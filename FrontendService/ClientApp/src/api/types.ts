@@ -111,6 +111,101 @@ export interface DrillReport {
   affectedResources: AffectedResult;
   impactedPartitions: number;
   resilienceAnalysis?: ResilienceScope | null;
+  insight?: DrillInsight | null;
+}
+
+// --- Drill insight (AI analyst) ---
+
+/** Placement dimension. Numeric to match backend enum serialization. */
+export enum FaultDimension {
+  AZ = 0,
+  Colo = 1,
+  Row = 2,
+}
+
+export enum RiskLevel {
+  Low = 0,
+  Medium = 1,
+  High = 2,
+  Critical = 3,
+}
+
+export enum FindingSeverity {
+  Info = 0,
+  Warning = 1,
+  Critical = 2,
+}
+
+export interface DomainImpact {
+  dimension: FaultDimension;
+  value: string;
+  nodesInDomain: number;
+  replicasInDomain: number;
+  primariesInDomain: number;
+  partitionsTouched: number;
+  partitionsNoPrimary: number;
+  partitionsQuorumLost: number;
+  readinessAfterPercent: number;
+  isSinglePointOfFailure: boolean;
+  impactedPartitions: number;
+}
+
+export interface PartitionRisk {
+  partitionId: string;
+  serviceName: string;
+  status: PartitionHealthStatus;
+  targetReplicaSetSize: number;
+  placedReplicas: number;
+  aliveReplicas: number;
+  quorumSize: number;
+  quorumMargin: number;
+  hasPrimary: boolean;
+  nextWeakestDimension?: FaultDimension | null;
+  nextWeakestDomain?: string | null;
+  maxSurvivingConcentration: number;
+  riskLevel: RiskLevel;
+  reason: string;
+}
+
+export interface LayoutFinding {
+  code: string;
+  severity: FindingSeverity;
+  title: string;
+  detail: string;
+  evidence: string[];
+  recommendation: string;
+}
+
+export interface AnalystAction {
+  order: number;
+  title: string;
+  detail: string;
+  relatedFindingCodes: string[];
+}
+
+export interface AiAnalysis {
+  provider: string;
+  model?: string | null;
+  isFallback: boolean;
+  fallbackReason?: string | null;
+  generatedAtUtc: string;
+  summary: string;
+  rootCause: string;
+  recoverySteps: AnalystAction[];
+  optimizations: AnalystAction[];
+}
+
+export interface DrillInsight {
+  reportId: string;
+  generatedAtUtc: string;
+  clusterId: string;
+  totalNodes: number;
+  totalPartitions: number;
+  domainImpacts: DomainImpact[];
+  partitionRisks: PartitionRisk[];
+  findings: LayoutFinding[];
+  layoutScore: number;
+  analysis: AiAnalysis;
 }
 
 export interface HealthStatus {

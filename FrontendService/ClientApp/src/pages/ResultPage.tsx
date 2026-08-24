@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { apiClient } from '../api/apiClient';
+import InsightPanel from '../components/InsightPanel';
 import type { DrillReport, ResilienceScope, ScopeInstanceResult } from '../api/types';
 import styles from './ResultPage.module.css';
 
@@ -215,6 +216,8 @@ export default function ResultPage() {
       {report.resilienceAnalysis && (
         <ResilienceSection scope={report.resilienceAnalysis} />
       )}
+
+      <InsightPanel reportId={report.id} initialInsight={report.insight} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type {
   Cluster,
   ClusterSpec,
+  DrillInsight,
   DrillReport,
   FailureRequest,
   HealthStatus,
@@ -53,16 +54,33 @@ export const apiClient = {
 
   runSimulation(
     req: FailureRequest,
-    includeResilienceAnalysis = false
+    includeResilienceAnalysis = false,
+    includeAiAnalysis = false
   ): Promise<DrillReport> {
-    const query = includeResilienceAnalysis
-      ? '?includeResilienceAnalysis=true'
-      : '';
+    const params = new URLSearchParams();
+    if (includeResilienceAnalysis) params.set('includeResilienceAnalysis', 'true');
+    if (includeAiAnalysis) params.set('includeAiAnalysis', 'true');
+    const query = params.toString() ? `?${params}` : '';
     return request<DrillReport>(`${BASE}/simulation/run${query}`, {
       method: 'POST',
       // failureType is a numeric enum — sent as a number to match backend.
       body: JSON.stringify(req),
     });
+  },
+
+  /** Read the insight previously computed for a report (404 when not analyzed). */
+  getAnalysis(reportId: string): Promise<DrillInsight> {
+    return request<DrillInsight>(
+      `${BASE}/reports/${encodeURIComponent(reportId)}/analysis`
+    );
+  },
+
+  /** Compute (or recompute) the insight for a report. */
+  createAnalysis(reportId: string): Promise<DrillInsight> {
+    return request<DrillInsight>(
+      `${BASE}/reports/${encodeURIComponent(reportId)}/analysis`,
+      { method: 'POST' }
+    );
   },
 
   getSimulationResult(id: string): Promise<ReadinessResult> {

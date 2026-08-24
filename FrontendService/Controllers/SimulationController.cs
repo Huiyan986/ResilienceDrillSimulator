@@ -25,10 +25,12 @@ namespace FrontendService.Controllers
         /// </summary>
         /// <param name="request">Failure scenario to simulate</param>
         /// <param name="includeResilienceAnalysis">Optional: run full AZ/Colo/Row resilience analysis (expensive)</param>
+        /// <param name="includeAiAnalysis">Optional: attach the drill insight (blast radius, partition risk, layout findings, analyst narrative)</param>
         [HttpPost("run")]
         public async Task<ActionResult<DrillReport>> RunSimulation(
             [FromBody] FailureRequest request,
-            [FromQuery] bool includeResilienceAnalysis = false)
+            [FromQuery] bool includeResilienceAnalysis = false,
+            [FromQuery] bool includeAiAnalysis = false)
         {
             if (request == null)
             {
@@ -46,7 +48,7 @@ namespace FrontendService.Controllers
                 return BadRequest(new { error = "Failure value is required for AZ/Colo/Row failure types" });
             }
 
-            var report = await _simulationService.RunSimulationAsync(request, includeResilienceAnalysis);
+            var report = await _simulationService.RunSimulationAsync(request, includeResilienceAnalysis, includeAiAnalysis);
 
             return Ok(report);
         }

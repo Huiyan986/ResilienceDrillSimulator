@@ -51,5 +51,11 @@ namespace ResilienceDrill.Models
         /// Resilience scope analysis
         /// </summary>
         public ResilienceScope? ResilienceAnalysis { get; set; }
+
+        /// <summary>
+        /// Deterministic blast-radius / partition-risk / layout analysis plus the
+        /// analyst narrative. Null until analysis is requested for this drill.
+        /// </summary>
+        public Analysis.DrillInsight? Insight { get; set; }
     }
 }

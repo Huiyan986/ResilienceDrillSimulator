@@ -40,6 +40,7 @@ export default function DrillPage() {
   const [failure, setFailure] = useState<string>('');
   const [nodeNames, setNodeNames] = useState<string[]>([]);
   const [includeResilience, setIncludeResilience] = useState(false);
+  const [includeAiAnalysis, setIncludeAiAnalysis] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -100,7 +101,7 @@ export default function DrillPage() {
 
     setSubmitting(true);
     try {
-      const report = await apiClient.runSimulation(request, includeResilience);
+      const report = await apiClient.runSimulation(request, includeResilience, includeAiAnalysis);
       navigate(`/result/${encodeURIComponent(report.id)}`, {
         state: { report },
       });
@@ -175,6 +176,15 @@ export default function DrillPage() {
               onChange={(e) => setIncludeResilience(e.target.checked)}
             />
             Include resilience scope analysis (slower)
+          </label>
+
+          <label className={styles.toggle}>
+            <input
+              type="checkbox"
+              checked={includeAiAnalysis}
+              onChange={(e) => setIncludeAiAnalysis(e.target.checked)}
+            />
+            Include AI analysis (blast radius, partition risk, recovery plan)
           </label>
 
           {formError && <p className={styles.error}>{formError}</p>}

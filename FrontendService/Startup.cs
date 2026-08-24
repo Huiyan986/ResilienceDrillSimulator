@@ -6,9 +6,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using FrontendService.Data;
 using FrontendService.Engine;
+using FrontendService.Engine.Analysis;
 using FrontendService.Engine.Placement;
 using FrontendService.HealthChecks;
 using FrontendService.Services;
+using FrontendService.Services.Ai;
 using ResilienceDrill.Models.Stores;
 
 namespace FrontendService
@@ -60,6 +62,16 @@ namespace FrontendService
             services.AddSingleton<ReadinessCalculator>();
             services.AddSingleton<ResilienceScopeAnalyzer>();
             services.AddSingleton<DrillReportGenerator>();
+
+            // Drill analysis: deterministic fact engine + analyst narrative.
+            // The rule-based analyst is always registered so the endpoints work with
+            // no AI provider configured; swap it for an LLM-backed IDrillAnalyst later.
+            services.AddSingleton<BlastRadiusAnalyzer>();
+            services.AddSingleton<PartitionRiskAnalyzer>();
+            services.AddSingleton<PlacementQualityAnalyzer>();
+            services.AddSingleton<DrillInsightBuilder>();
+            services.AddSingleton<DrillAnalysisPromptBuilder>();
+            services.AddSingleton<IDrillAnalyst, RuleBasedDrillAnalyst>();
 
             // Register replica placement strategies + topology builder/validator
             services.AddSingleton<IReplicaPlacementStrategy, MaxAZSpreadPlacementStrategy>();
