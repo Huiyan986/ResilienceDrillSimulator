@@ -4,9 +4,10 @@ import { apiClient } from '../api/apiClient';
 import { PlacementStrategy } from '../api/types';
 import type { AppSpec, Cluster, ClusterSpec, NodeGroupSpec } from '../api/types';
 import ClusterView from '../components/ClusterView';
+import RealClusterPicker from '../components/RealClusterPicker';
 import styles from './ConfigPage.module.css';
 
-type Tab = 'import' | 'build' | 'saved';
+type Tab = 'live' | 'import' | 'build' | 'saved';
 
 const STRATEGY_OPTIONS: {
   value: PlacementStrategy;
@@ -56,7 +57,7 @@ function emptyApp(): AppSpec {
 export default function ConfigPage() {
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState<Tab>('import');
+  const [tab, setTab] = useState<Tab>('live');
 
   const [name, setName] = useState('MyTopology');
   const [defaultStrategy, setDefaultStrategy] = useState<PlacementStrategy>(
@@ -210,10 +211,17 @@ export default function ConfigPage() {
         <div className={styles.tabs}>
           <button
             type="button"
+            className={tab === 'live' ? styles.tabActive : styles.tab}
+            onClick={() => setTab('live')}
+          >
+            From live cluster
+          </button>
+          <button
+            type="button"
             className={tab === 'import' ? styles.tabActive : styles.tab}
             onClick={() => setTab('import')}
           >
-            Import real cluster
+            From manifest
           </button>
           <button
             type="button"
@@ -240,6 +248,23 @@ export default function ConfigPage() {
           </ul>
         )}
         {notice && <p className={styles.notice}>{notice}</p>}
+
+        {/* ---------- LIVE CLUSTER TAB ---------- */}
+        {tab === 'live' && (
+          <RealClusterPicker
+            onImported={(result) => {
+              setPreview(result.cluster);
+              refreshTopologies();
+              setNotice(
+                result.persisted
+                  ? `Imported & saved '${result.topologyName}'.`
+                  : `Previewed '${result.topologyName}' (not saved).`
+              );
+            }}
+            onActivated={() => navigate('/')}
+            onError={setErrors}
+          />
+        )}
 
         {/* ---------- IMPORT TAB ---------- */}
         {tab === 'import' && (

@@ -47,5 +47,34 @@ namespace FrontendService.Services.Kusto
 
         /// <summary>Kusto database name, used only when <see cref="UseKusto"/> is true.</summary>
         public string KustoDatabase { get; set; } = string.Empty;
+
+        /// <summary>
+        /// How to authenticate to Kusto. Defaults to the unattended credential chain,
+        /// which is correct in Azure but cannot work for a local developer sign-in;
+        /// see <see cref="KustoAuthMode"/> for the alternatives.
+        /// </summary>
+        public KustoAuthMode AuthMode { get; set; } = KustoAuthMode.Default;
+
+        /// <summary>
+        /// Bearer token used when <see cref="AuthMode"/> is
+        /// <see cref="KustoAuthMode.AccessToken"/>. Prefer the KUSTO_ACCESS_TOKEN
+        /// environment variable so the token never lands in source control.
+        /// </summary>
+        public string AccessToken { get; set; } = string.Empty;
+
+        /// <summary>
+        /// File holding the bearer token when <see cref="AuthMode"/> is
+        /// <see cref="KustoAuthMode.AccessToken"/>. Defaults to
+        /// <c>%ProgramData%\ResilienceDrillSimulator\kusto-token.txt</c>, which both
+        /// the interactive user and the service account can reach. Re-read on every
+        /// request so refreshing the token needs no restart.
+        /// </summary>
+        public string AccessTokenFilePath { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Optional Azure AD tenant to authenticate against. Leave empty to use the
+        /// credential's default tenant.
+        /// </summary>
+        public string TenantId { get; set; } = string.Empty;
     }
 }

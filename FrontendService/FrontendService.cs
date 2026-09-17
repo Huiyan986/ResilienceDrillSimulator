@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Server.HttpSys;
+using Microsoft.Extensions.Configuration;
 using Microsoft.ServiceFabric.Services.Communication.Runtime;
 using Microsoft.ServiceFabric.Services.Runtime;
 
@@ -73,6 +74,20 @@ namespace FrontendService
                     {
                         options.UrlPrefixes.Add($"http://+:{port}");
                         options.MaxConnections = null;
+                    })
+                    .ConfigureAppConfiguration((ctx, config) =>
+                    {
+                        // WebHostBuilder does not load configuration files by default,
+                        // so wire them explicitly. Environment variables win, which lets
+                        // secrets such as the Kusto token stay out of source control.
+                        config
+                            .SetBasePath(AppContext.BaseDirectory)
+                            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+                            .AddJsonFile(
+                                $"appsettings.{ctx.HostingEnvironment.EnvironmentName}.json",
+                                optional: true,
+                                reloadOnChange: false)
+                            .AddEnvironmentVariables();
                     })
                     .UseStartup<Startup>()
                     .Build();

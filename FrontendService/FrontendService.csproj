@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="Microsoft.ServiceFabric.Services" Version="8.5.116" />
     <PackageReference Include="Microsoft.ServiceFabric.Services.Remoting" Version="8.5.116" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="8.0.1" />
@@ -38,12 +39,22 @@
     <Content Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <Target Name="BuildClientApp"
-          BeforeTargets="AssignTargetPaths"
-          Condition="'$(BuildClientApp)' == 'true' And Exists('$(MSBuildProjectDirectory)\ClientApp\package.json')">
+  <!-- Offline Kusto fixtures for the real-cluster import feature. These must travel
+       with the binaries: once deployed, the SF code package lives far away from the
+       repository, so probing upward from the content root cannot find them. -->
+  <ItemGroup>
+    <Content Include="..\TestData\Kusto\**\*.json" Link="TestData\Kusto\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Runtime configuration. Must sit next to the binaries because the web host
+       reads it from AppContext.BaseDirectory. -->
+  <ItemGroup>
+    <Content Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="BuildClientApp" BeforeTargets="AssignTargetPaths" Condition="'$(BuildClientApp)' == 'true' And Exists('$(MSBuildProjectDirectory)\ClientApp\package.json')">
     <Message Importance="high" Text="Installing ClientApp npm dependencies..." />
-    <Exec Command="npm install" WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp"
-          Condition="!Exists('$(MSBuildProjectDirectory)\ClientApp\node_modules')" />
+    <Exec Command="npm install" WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp" Condition="!Exists('$(MSBuildProjectDirectory)\ClientApp\node_modules')" />
     <Message Importance="high" Text="Building ClientApp (Vite) into wwwroot..." />
     <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)\ClientApp" />
   </Target>

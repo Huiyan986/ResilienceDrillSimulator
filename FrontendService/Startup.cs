@@ -11,6 +11,8 @@ using FrontendService.Engine.Placement;
 using FrontendService.HealthChecks;
 using FrontendService.Services;
 using FrontendService.Services.Ai;
+using FrontendService.Services.Kusto;
+using ResilienceDrill.Models.Kusto;
 using ResilienceDrill.Models.Stores;
 
 namespace FrontendService
@@ -80,6 +82,31 @@ namespace FrontendService
             services.AddSingleton<ClusterBuilder>();
             services.AddSingleton<ClusterSpecValidator>();
             services.AddSingleton<ClusterManifestImporter>();
+
+            // Real-cluster import. Sources default to the offline JSON fixtures so
+            // the feature is fully usable without Kusto access; set
+            // ClusterImport:UseKusto=true to query Kusto instead.
+            services.Configure<ClusterImportOptions>(
+                _configuration?.GetSection(ClusterImportOptions.SectionName)
+                    ?? new ConfigurationBuilder().Build().GetSection(ClusterImportOptions.SectionName));
+            services.AddSingleton<OfflineKustoDataLocator>();
+            services.AddSingleton<KustoClusterImporter>();
+            services.AddSingleton<ClusterCatalogService>();
+
+            var useKusto =
+                _configuration?.GetValue<bool>($"{ClusterImportOptions.SectionName}:UseKusto") ?? false;
+            if (useKusto)
+            {
+                services.AddSingleton<IKustoAccessTokenProvider, AzureIdentityKustoAccessTokenProvider>();
+                services.AddSingleton<KustoQueryExecutor>();
+                services.AddSingleton<IClusterCatalogSource, KustoClusterCatalogSource>();
+                services.AddSingleton<IPartitionSnapshotSource, KustoPartitionSnapshotSource>();
+            }
+            else
+            {
+                services.AddSingleton<IClusterCatalogSource, OfflineClusterCatalogSource>();
+                services.AddSingleton<IPartitionSnapshotSource, OfflinePartitionSnapshotSource>();
+            }
 
             // Read-only SF upgrade progress provider (observability)
             services.AddSingleton<IUpgradeStatusProvider, UpgradeStatusProvider>();

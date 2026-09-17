@@ -1,11 +1,13 @@
 import type {
   Cluster,
   ClusterSpec,
+  ClusterSummary,
   DrillInsight,
   DrillReport,
   FailureRequest,
   HealthStatus,
   ReadinessResult,
+  RealClusterImportResponse,
   UpgradeStatus,
 } from './types';
 
@@ -176,5 +178,37 @@ export const apiClient = {
         body: JSON.stringify({ path }),
       }
     );
+  },
+
+  // --- Real cluster import ---
+
+  /** List real clusters available for import, optionally filtered. */
+  listRealClusters(opts?: {
+    fleet?: string;
+    search?: string;
+    refresh?: boolean;
+  }): Promise<ClusterSummary[]> {
+    const params = new URLSearchParams();
+    if (opts?.fleet) params.set('fleet', opts.fleet);
+    if (opts?.search) params.set('search', opts.search);
+    if (opts?.refresh) params.set('refresh', 'true');
+    const query = params.toString() ? `?${params}` : '';
+    return request<ClusterSummary[]>(`${BASE}/realclusters${query}`);
+  },
+
+  /**
+   * Import a real cluster's live topology snapshot. Set `preview` to inspect the
+   * result without persisting, or `activate` to make it the active topology.
+   */
+  importRealCluster(opts: {
+    clusterName: string;
+    name?: string;
+    preview?: boolean;
+    activate?: boolean;
+  }): Promise<RealClusterImportResponse> {
+    return request<RealClusterImportResponse>(`${BASE}/realclusters/import`, {
+      method: 'POST',
+      body: JSON.stringify(opts),
+    });
   },
 };

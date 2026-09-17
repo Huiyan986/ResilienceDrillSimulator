@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
@@ -44,6 +46,29 @@ namespace FrontendService.Services.Kusto
 
             var json = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
             return KustoResultSet.Parse(json);
+        }
+
+        /// <inheritdoc />
+        public Task<IReadOnlyCollection<string>?> ListAvailableClustersAsync(
+            CancellationToken cancellationToken = default)
+        {
+            var directory = _locator.ResolveDirectory();
+            if (directory is null)
+            {
+                return Task.FromResult<IReadOnlyCollection<string>?>(
+                    new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+            }
+
+            // Only clusters with a partitions-*.json fixture can be imported offline.
+            var names = Directory
+                .EnumerateFiles(directory, "partitions-*.json")
+                .Select(Path.GetFileNameWithoutExtension)
+                .Where(n => !string.IsNullOrEmpty(n))
+                .Select(n => n!.Substring("partitions-".Length))
+                .Where(n => n.Length > 0)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            return Task.FromResult<IReadOnlyCollection<string>?>(names);
         }
     }
 }

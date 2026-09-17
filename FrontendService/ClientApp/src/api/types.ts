@@ -29,6 +29,8 @@ export interface Node {
   az: string;
   colo: string;
   row: string;
+  /** Service Fabric node type. Empty for synthetic topologies. */
+  nodeType: string;
   isLost: boolean;
 }
 
@@ -38,6 +40,12 @@ export interface Replica {
   role: ReplicaRole;
   isPrimary: boolean;
   isLost: boolean;
+  /** Service Fabric replica id. Empty for synthetic topologies. */
+  replicaId: string;
+  /** Raw composite state from the snapshot, e.g. "Ready Up". */
+  rawState: string;
+  /** Whether the replica was ready before any failure was injected. */
+  isBaselineReady: boolean;
 }
 
 export interface Partition {
@@ -45,6 +53,13 @@ export interface Partition {
   serviceName: string;
   replicas: Replica[];
   targetReplicaSetSize: number;
+  minReplicaSetSize: number;
+  /** Authoritative quorum size; 0 for synthetic topologies. */
+  quorumSize: number;
+  ownerAlias: string;
+  serviceTreeServiceName: string;
+  /** Whether the partition counts toward drill readiness scoring. */
+  participatesInDrill: boolean;
 }
 
 export interface Cluster {
@@ -262,4 +277,55 @@ export interface UpgradeStatus {
   pendingUpgradeDomains: string[];
   startTimestampUtc?: string | null;
   failureReason?: string | null;
+}
+
+// --- Real cluster import ---
+
+/** A real cluster available for import, as listed by the catalog. */
+export interface ClusterSummary {
+  clusterName: string;
+  fleet: string;
+  totalPartitions: number;
+  distinctAZs: number;
+  distinctColos: number;
+  distinctRows: number;
+  /** Null means no resilience expectation is configured upstream. */
+  expectedAZResilience?: boolean | null;
+  expectedColoResilience?: boolean | null;
+  expectedRowResilience?: boolean | null;
+  azNonResilientPartitions: number;
+  coloNonResilientPartitions: number;
+  rowNonResilientPartitions: number;
+  unavailablePartitions: number;
+  inQuorumLossPartitions: number;
+  snapshotTime?: string | null;
+  latestSourceData?: string | null;
+  /** Snapshot is older than the freshness threshold. */
+  isStale: boolean;
+  /** Whether a partition snapshot can actually be fetched for this cluster. */
+  snapshotAvailable: boolean;
+}
+
+/** Counters describing what an import produced. */
+export interface RealClusterImportStats {
+  totalPartitions: number;
+  totalNodes: number;
+  totalReplicas: number;
+  /** Partitions excluded from scoring due to pre-existing production damage. */
+  excludedPartitions: number;
+  notReadyReplicas: number;
+  distinctAZs: number;
+  distinctColos: number;
+  distinctRows: number;
+  snapshotTime?: string | null;
+}
+
+export interface RealClusterImportResponse {
+  topologyName: string;
+  persisted: boolean;
+  activated: boolean;
+  cluster: Cluster;
+  summary?: ClusterSummary | null;
+  stats: RealClusterImportStats;
+  warnings: string[];
 }

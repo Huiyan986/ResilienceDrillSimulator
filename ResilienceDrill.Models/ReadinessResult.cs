@@ -23,9 +23,17 @@ namespace ResilienceDrill.Models
         public int QuorumLostPartitions { get; set; }
 
         /// <summary>
-        /// Total partitions
+        /// Total partitions participating in the drill. Partitions that were already
+        /// unavailable or being deleted at baseline are not counted here.
         /// </summary>
         public int TotalPartitions { get; set; }
+
+        /// <summary>
+        /// Partitions excluded from scoring because they were already unavailable or
+        /// being deleted in production before the drill was injected. Reported so
+        /// pre-existing damage is visible without being attributed to the drill.
+        /// </summary>
+        public int ExcludedPartitions { get; set; }
 
         /// <summary>
         /// Readiness percentage (0-100)

@@ -67,6 +67,14 @@ namespace ResilienceDrill.Models
         public bool IsStale { get; set; }
 
         /// <summary>
+        /// Whether a partition snapshot is actually obtainable for this cluster.
+        /// Always true against live Kusto; offline this is true only for clusters
+        /// that have a fixture on disk, so the UI can avoid offering an import that
+        /// is guaranteed to fail.
+        /// </summary>
+        public bool SnapshotAvailable { get; set; } = true;
+
+        /// <summary>
         /// Returns whether resilience is expected at the given scope, or null when
         /// no expectation is configured.
         /// </summary>

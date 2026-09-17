@@ -15,13 +15,22 @@ namespace FrontendService.Engine
         /// <returns>Readiness result with partition-level and overall health metrics</returns>
         public ReadinessResult CalculateReadiness(Cluster cluster)
         {
-            var result = new ReadinessResult
-            {
-                TotalPartitions = cluster.Partitions.Count
-            };
+            var result = new ReadinessResult();
 
             foreach (var partition in cluster.Partitions)
             {
+                // Partitions that were already unavailable or being deleted in
+                // production are excluded so that pre-existing damage is never
+                // attributed to the injected failure. Synthetic partitions always
+                // participate, so this is a no-op for generated topologies.
+                if (!partition.ParticipatesInDrill)
+                {
+                    result.ExcludedPartitions++;
+                    continue;
+                }
+
+                result.TotalPartitions++;
+
                 var health = AssessPartitionHealth(partition);
                 result.PartitionHealthDetails.Add(health);
 
@@ -59,12 +68,17 @@ namespace FrontendService.Engine
         private PartitionHealth AssessPartitionHealth(Partition partition)
         {
             var totalReplicas = partition.Replicas.Count;
-            var lostReplicas = partition.Replicas.Count(r => r.IsLost);
-            var aliveReplicas = totalReplicas - lostReplicas;
-            var hasPrimary = partition.Replicas.Any(r => r.IsPrimary && !r.IsLost);
 
-            // Determine quorum: majority of target replica set
-            var quorum = (partition.TargetReplicaSetSize / 2) + 1;
+            // A replica counts toward quorum only when it was ready at baseline and
+            // has not been killed by the drill. For synthetic topologies every
+            // replica is baseline-ready, so this reduces to the previous !IsLost rule.
+            var aliveReplicas = partition.Replicas.Count(r => r.IsContributing);
+            var lostReplicas = totalReplicas - aliveReplicas;
+            var hasPrimary = partition.Replicas.Any(r => r.IsPrimary && r.IsContributing);
+
+            // Prefer the authoritative quorum size from the source snapshot; fall
+            // back to the majority of the target replica set for synthetic topologies.
+            var quorum = partition.EffectiveQuorumSize;
             var hasQuorum = aliveReplicas >= quorum;
 
             PartitionHealthStatus status;

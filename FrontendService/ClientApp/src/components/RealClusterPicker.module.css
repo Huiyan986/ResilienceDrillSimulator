@@ -1,0 +1,251 @@
+.hint {
+  font-size: 0.82rem;
+  color: #6b7280;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+/* --- Filters --- */
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 160px;
+}
+
+.field span {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.field input,
+.field select {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.count {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin: 0 0 8px;
+}
+
+/* --- Catalog table --- */
+.tableWrap {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 7px 8px;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #f3f4f6;
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  cursor: pointer;
+}
+
+.table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.selectedRow,
+.selectedRow:hover {
+  background: #eff6ff;
+}
+
+/* Clusters with no obtainable snapshot cannot be drilled, so they are visibly
+   inert rather than silently failing on click. */
+.unavailableRow {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.unavailableRow:hover {
+  background: transparent;
+}
+
+.noSnapshot {
+  color: #6b7280;
+  background: #f3f4f6;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+}
+
+.checkField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #374151;
+  white-space: nowrap;
+  padding-bottom: 6px;
+}
+
+.nameCell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  text-align: center;
+  color: #9ca3af;
+  padding: 18px;
+}
+
+/* --- Scope expectation badges --- */
+.scopeExpected {
+  color: #14532d;
+  font-weight: 600;
+}
+
+.scopeOutOfScope {
+  color: #6b7280;
+}
+
+/* Unknown must read differently from "not expected": the upstream data simply
+   has no expectation configured, which is not the same as an explicit "no". */
+.scopeUnknown {
+  color: #92400e;
+  font-style: italic;
+}
+
+.drift {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.stale {
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.fresh {
+  color: #14532d;
+  font-size: 0.7rem;
+}
+
+/* --- Selected cluster detail --- */
+.scopePanel {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.scopeHint {
+  font-size: 0.78rem;
+  color: #4b5563;
+  margin: 6px 0 0;
+}
+
+.warn {
+  font-size: 0.78rem;
+  color: #92400e;
+  background: #fffbeb;
+  border-left: 3px solid #f59e0b;
+  padding: 7px 10px;
+  border-radius: 4px;
+  margin: 8px 0 0;
+  line-height: 1.45;
+}
+
+/* --- Actions --- */
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.actions button {
+  padding: 7px 14px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #fff;
+}
+
+/* --- Import result --- */
+.stats {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #0c4a6e;
+}
+
+.stats p {
+  margin: 0 0 6px;
+  line-height: 1.5;
+}
+
+.stats p:last-child {
+  margin-bottom: 0;
+}
+
+.baseline {
+  color: #92400e;
+}
+
+.warnings {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #92400e;
+}
