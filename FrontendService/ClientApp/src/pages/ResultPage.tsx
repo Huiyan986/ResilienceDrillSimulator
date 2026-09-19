@@ -11,6 +11,74 @@ function ReadinessBadge({ percent }: { percent: number }) {
   return <span className={`${styles.badge} ${tone}`}>{percent.toFixed(1)}%</span>;
 }
 
+const CHIPS_PER_PAGE = 30;
+
+function ChipList({ label, items }: { label: string; items: string[] }) {
+  const [page, setPage] = useState(0);
+  const [filter, setFilter] = useState('');
+
+  const needle = filter.trim().toLowerCase();
+  const filtered = needle
+    ? items.filter((i) => i.toLowerCase().includes(needle))
+    : items;
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / CHIPS_PER_PAGE));
+  const current = Math.min(page, pageCount - 1);
+  const visible = filtered.slice(
+    current * CHIPS_PER_PAGE,
+    current * CHIPS_PER_PAGE + CHIPS_PER_PAGE
+  );
+
+  return (
+    <>
+      <p className={styles.affLabel}>
+        {label} ({items.length})
+      </p>
+      <div className={`${styles.chips} ${styles.chipsScroll}`}>
+        {visible.length ? (
+          visible.map((i) => (
+            <span key={i} className={styles.chip}>
+              {i}
+            </span>
+          ))
+        ) : (
+          <span className={styles.muted}>None</span>
+        )}
+      </div>
+      <div className={styles.pager}>
+        <button
+          type="button"
+          className={styles.pagerBtn}
+          onClick={() => setPage(current - 1)}
+          disabled={current === 0}
+        >
+          ‹ Prev
+        </button>
+        <span>
+          Page {current + 1} / {pageCount}
+        </span>
+        <button
+          type="button"
+          className={styles.pagerBtn}
+          onClick={() => setPage(current + 1)}
+          disabled={current >= pageCount - 1}
+        >
+          Next ›
+        </button>
+        <input
+          className={styles.pagerFilter}
+          placeholder={`Filter ${label.toLowerCase()}…`}
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            setPage(0);
+          }}
+        />
+      </div>
+    </>
+  );
+}
+
 function ScopeGroup({
   label,
   overallOk,
@@ -183,34 +251,8 @@ export default function ResultPage() {
 
       <section className={styles.card}>
         <h3>Affected Resources</h3>
-        <p className={styles.affLabel}>
-          Nodes ({affected.affectedNodes.length})
-        </p>
-        <div className={styles.chips}>
-          {affected.affectedNodes.length ? (
-            affected.affectedNodes.map((n) => (
-              <span key={n} className={styles.chip}>
-                {n}
-              </span>
-            ))
-          ) : (
-            <span className={styles.muted}>None</span>
-          )}
-        </div>
-        <p className={styles.affLabel}>
-          Replicas ({affected.affectedReplicas.length})
-        </p>
-        <div className={styles.chips}>
-          {affected.affectedReplicas.length ? (
-            affected.affectedReplicas.map((r) => (
-              <span key={r} className={styles.chip}>
-                {r}
-              </span>
-            ))
-          ) : (
-            <span className={styles.muted}>None</span>
-          )}
-        </div>
+        <ChipList label="Nodes" items={affected.affectedNodes} />
+        <ChipList label="Replicas" items={affected.affectedReplicas} />
       </section>
 
       {report.resilienceAnalysis && (

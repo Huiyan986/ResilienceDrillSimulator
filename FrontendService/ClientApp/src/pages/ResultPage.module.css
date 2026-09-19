@@ -189,6 +189,45 @@
   gap: 6px;
 }
 
+.chipsScroll {
+  max-height: 132px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: #6b7280;
+}
+
+.pagerBtn {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 0.76rem;
+  cursor: pointer;
+  color: #374151;
+}
+
+.pagerBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pagerFilter {
+  margin-left: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 0.76rem;
+  min-width: 120px;
+}
+
 .chip {
   background: #eef2ff;
   color: #3730a3;
