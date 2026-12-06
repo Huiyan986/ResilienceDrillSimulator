@@ -46,6 +46,9 @@ namespace FrontendService.Engine
                     case PartitionHealthStatus.QuorumLost:
                         result.QuorumLostPartitions++;
                         break;
+                    case PartitionHealthStatus.WriteQuorumAtRisk:
+                        result.WriteQuorumAtRiskPartitions++;
+                        break;
                 }
             }
 
@@ -81,10 +84,24 @@ namespace FrontendService.Engine
             var quorum = partition.EffectiveQuorumSize;
             var hasQuorum = aliveReplicas >= quorum;
 
+            // Service Fabric stops accepting writes once the active replica set drops
+            // below MinReplicaSetSize, even while a primary and read quorum survive.
+            // Only imported partitions carry an authoritative value; zero means the
+            // source did not supply one and the check is skipped entirely, which keeps
+            // synthetic topologies on exactly the previous two-outcome behaviour.
+            var hasWriteQuorum =
+                partition.MinReplicaSetSize <= 0 || aliveReplicas >= partition.MinReplicaSetSize;
+
             PartitionHealthStatus status;
-            if (hasPrimary && hasQuorum)
+            if (hasPrimary && hasQuorum && hasWriteQuorum)
             {
                 status = PartitionHealthStatus.Healthy;
+            }
+            else if (hasPrimary && hasQuorum)
+            {
+                // Reads still work, writes do not. Reported separately rather than as
+                // healthy so the readiness percentage reflects the real impact.
+                status = PartitionHealthStatus.WriteQuorumAtRisk;
             }
             else if (!hasPrimary && aliveReplicas > 0)
             {
@@ -103,7 +120,10 @@ namespace FrontendService.Engine
                 Status = status,
                 TotalReplicas = totalReplicas,
                 LostReplicas = lostReplicas,
-                HasPrimary = hasPrimary
+                HasPrimary = hasPrimary,
+                AliveReplicas = aliveReplicas,
+                EffectiveQuorumSize = quorum,
+                MinReplicaSetSize = partition.MinReplicaSetSize
             };
         }
     }

@@ -23,6 +23,14 @@ namespace ResilienceDrill.Models
         public int QuorumLostPartitions { get; set; }
 
         /// <summary>
+        /// Number of partitions that still serve reads but have dropped below their
+        /// configured minimum replica set size, so Service Fabric refuses writes.
+        /// These are deliberately NOT counted as healthy: a read-only partition is a
+        /// real customer impact even though it retains a primary and read quorum.
+        /// </summary>
+        public int WriteQuorumAtRiskPartitions { get; set; }
+
+        /// <summary>
         /// Total partitions participating in the drill. Partitions that were already
         /// unavailable or being deleted at baseline are not counted here.
         /// </summary>

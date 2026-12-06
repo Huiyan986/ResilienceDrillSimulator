@@ -31,6 +31,12 @@ namespace ResilienceDrill.Models.Analysis
         /// <summary>Partitions that would lose quorum if this domain is lost.</summary>
         public int PartitionsQuorumLost { get; set; }
 
+        /// <summary>
+        /// Partitions that would keep serving reads but stop accepting writes if this
+        /// domain is lost (dropped below MinReplicaSetSize).
+        /// </summary>
+        public int PartitionsWriteQuorumAtRisk { get; set; }
+
         /// <summary>Cluster readiness (%) remaining if this domain is lost.</summary>
         public double ReadinessAfterPercent { get; set; }
 
@@ -41,9 +47,11 @@ namespace ResilienceDrill.Models.Analysis
         public bool IsSinglePointOfFailure { get; set; }
 
         /// <summary>
-        /// Partitions rendered unhealthy (NoPrimary + QuorumLost) by losing this domain.
-        /// Used to rank "which domain hurts most".
+        /// Partitions rendered unhealthy (NoPrimary + QuorumLost + WriteQuorumAtRisk)
+        /// by losing this domain. Used to rank "which domain hurts most". Read-only
+        /// degradation counts as impact because writes are refused.
         /// </summary>
-        public int ImpactedPartitions => PartitionsNoPrimary + PartitionsQuorumLost;
+        public int ImpactedPartitions =>
+            PartitionsNoPrimary + PartitionsQuorumLost + PartitionsWriteQuorumAtRisk;
     }
 }

@@ -115,6 +115,7 @@ namespace FrontendService.Engine.Analysis
                 PartitionsTouched = partitionsTouched,
                 PartitionsNoPrimary = readiness.NoPrimaryPartitions,
                 PartitionsQuorumLost = readiness.QuorumLostPartitions,
+                PartitionsWriteQuorumAtRisk = readiness.WriteQuorumAtRiskPartitions,
                 ReadinessAfterPercent = readiness.ReadinessPercent,
                 IsSinglePointOfFailure = readiness.ReadinessPercent < 100.0
             };

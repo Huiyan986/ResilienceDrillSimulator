@@ -101,7 +101,13 @@ namespace ResilienceDrill.Models
                 {
                     Id = partition.Id,
                     ServiceName = partition.ServiceName,
-                    TargetReplicaSetSize = partition.TargetReplicaSetSize
+                    TargetReplicaSetSize = partition.TargetReplicaSetSize,
+                    // Preserve quorum metadata so imported clusters keep their
+                    // authoritative sizes across a clone.
+                    MinReplicaSetSize = partition.MinReplicaSetSize,
+                    QuorumSize = partition.QuorumSize,
+                    Status = partition.Status,
+                    IsBaselineAvailable = partition.IsBaselineAvailable
                 };
 
                 foreach (var replica in partition.Replicas)

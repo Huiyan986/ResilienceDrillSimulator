@@ -22,6 +22,8 @@ export enum PartitionHealthStatus {
   Healthy = 0,
   NoPrimary = 1,
   QuorumLost = 2,
+  /** Reads still served, writes refused: below MinReplicaSetSize. */
+  WriteQuorumAtRisk = 3,
 }
 
 export interface Node {
@@ -86,12 +88,19 @@ export interface PartitionHealth {
   totalReplicas: number;
   lostReplicas: number;
   hasPrimary: boolean;
+  aliveReplicas: number;
+  /** Quorum size actually applied to this assessment. */
+  effectiveQuorumSize: number;
+  /** 0 when the source supplied none, meaning the write-quorum check was skipped. */
+  minReplicaSetSize: number;
 }
 
 export interface ReadinessResult {
   healthyPartitions: number;
   noPrimaryPartitions: number;
   quorumLostPartitions: number;
+  /** Read-only degraded partitions; not counted as healthy. */
+  writeQuorumAtRiskPartitions: number;
   totalPartitions: number;
   readinessPercent: number;
   partitionHealthDetails: PartitionHealth[];
@@ -160,6 +169,7 @@ export interface DomainImpact {
   partitionsTouched: number;
   partitionsNoPrimary: number;
   partitionsQuorumLost: number;
+  partitionsWriteQuorumAtRisk: number;
   readinessAfterPercent: number;
   isSinglePointOfFailure: boolean;
   impactedPartitions: number;

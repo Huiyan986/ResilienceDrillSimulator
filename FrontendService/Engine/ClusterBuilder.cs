@@ -50,7 +50,13 @@ namespace FrontendService.Engine
                     {
                         Id = partitionId,
                         ServiceName = app.ServiceName,
-                        TargetReplicaSetSize = app.TargetReplicaSetSize
+                        TargetReplicaSetSize = app.TargetReplicaSetSize,
+                        // Synthetic topologies have no authoritative value. The classic
+                        // majority is used so the write-quorum check can never be
+                        // stricter than the read-quorum check, keeping generated
+                        // clusters on the original healthy/no-primary/quorum-lost
+                        // outcomes.
+                        MinReplicaSetSize = (app.TargetReplicaSetSize + 1) / 2
                     };
 
                     var placedNodes = PlaceReplicas(

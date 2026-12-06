@@ -38,6 +38,7 @@ const statusLabel: Record<PartitionHealthStatus, string> = {
   [PartitionHealthStatus.Healthy]: 'Healthy',
   [PartitionHealthStatus.NoPrimary]: 'No primary',
   [PartitionHealthStatus.QuorumLost]: 'Quorum lost',
+  [PartitionHealthStatus.WriteQuorumAtRisk]: 'Read-only (write quorum at risk)',
 };
 
 function riskTone(level: RiskLevel) {

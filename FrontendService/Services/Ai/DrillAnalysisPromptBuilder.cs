@@ -59,6 +59,7 @@ namespace FrontendService.Services.Ai
                 partitionsHealthy = report.AfterReadiness?.HealthyPartitions ?? 0,
                 partitionsNoPrimary = report.AfterReadiness?.NoPrimaryPartitions ?? 0,
                 partitionsQuorumLost = report.AfterReadiness?.QuorumLostPartitions ?? 0,
+                partitionsWriteQuorumAtRisk = report.AfterReadiness?.WriteQuorumAtRiskPartitions ?? 0,
                 layoutScore = insight.LayoutScore,
                 truncated = insight.DomainImpacts.Count > MaxDomains
                     || insight.PartitionRisks.Count > MaxPartitions

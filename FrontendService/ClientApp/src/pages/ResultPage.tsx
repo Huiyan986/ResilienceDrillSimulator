@@ -239,6 +239,10 @@ export default function ResultPage() {
             <span>Quorum lost</span>
           </div>
           <div className={styles.count}>
+            <span className={styles.countNum}>{after.writeQuorumAtRiskPartitions}</span>
+            <span>Read-only</span>
+          </div>
+          <div className={styles.count}>
             <span className={styles.countNum}>{after.totalPartitions}</span>
             <span>Total</span>
           </div>

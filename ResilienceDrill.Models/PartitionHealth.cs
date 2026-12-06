@@ -18,7 +18,21 @@ namespace ResilienceDrill.Models
         /// <summary>
         /// Partition lost quorum (majority of replicas lost)
         /// </summary>
-        QuorumLost
+        QuorumLost,
+
+        /// <summary>
+        /// Partition still has a primary and enough replicas for read quorum, but
+        /// the number of contributing replicas has fallen below the configured
+        /// <see cref="Partition.MinReplicaSetSize"/>. Service Fabric refuses writes
+        /// in this state, so the partition is degraded to read-only rather than
+        /// healthy. Only evaluated when the source snapshot supplied a
+        /// MinReplicaSetSize; synthetic topologies never reach this state.
+        /// </summary>
+        /// <remarks>
+        /// Deliberately appended last so the existing numeric values (0/1/2) used by
+        /// the TypeScript client stay stable.
+        /// </remarks>
+        WriteQuorumAtRisk
     }
 
     /// <summary>
@@ -55,5 +69,23 @@ namespace ResilienceDrill.Models
         /// Has primary replica
         /// </summary>
         public bool HasPrimary { get; set; }
+
+        /// <summary>
+        /// Replicas still contributing to quorum after the drill.
+        /// </summary>
+        public int AliveReplicas { get; set; }
+
+        /// <summary>
+        /// Quorum size actually used for this assessment. Mirrors
+        /// <see cref="Partition.EffectiveQuorumSize"/> so a report can explain why a
+        /// partition was classified the way it was.
+        /// </summary>
+        public int EffectiveQuorumSize { get; set; }
+
+        /// <summary>
+        /// Minimum replica set size used for the write-quorum check. Zero when the
+        /// source did not supply one, in which case the check was skipped.
+        /// </summary>
+        public int MinReplicaSetSize { get; set; }
     }
 }

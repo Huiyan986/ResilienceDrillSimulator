@@ -116,7 +116,15 @@ namespace FrontendService.Engine
                 {
                     Id = partition.Id,
                     ServiceName = partition.ServiceName,
-                    TargetReplicaSetSize = partition.TargetReplicaSetSize
+                    TargetReplicaSetSize = partition.TargetReplicaSetSize,
+                    // Quorum metadata must survive the clone, otherwise every scope
+                    // probe silently falls back to the synthetic majority rule and the
+                    // resilience verdict disagrees with the drill result for imported
+                    // clusters.
+                    MinReplicaSetSize = partition.MinReplicaSetSize,
+                    QuorumSize = partition.QuorumSize,
+                    Status = partition.Status,
+                    IsBaselineAvailable = partition.IsBaselineAvailable
                 };
 
                 foreach (var replica in partition.Replicas)

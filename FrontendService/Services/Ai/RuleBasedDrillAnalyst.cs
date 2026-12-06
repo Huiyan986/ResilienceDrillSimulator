@@ -73,6 +73,12 @@ namespace FrontendService.Services.Ai
                     sb.Append($", {after.NoPrimaryPartitions} lost their primary and {after.QuorumLostPartitions} lost quorum");
                 }
 
+                if (after.WriteQuorumAtRiskPartitions > 0)
+                {
+                    sb.Append($", and {after.WriteQuorumAtRiskPartitions} dropped below their minimum replica set size ")
+                      .Append("so they still serve reads but reject writes");
+                }
+
                 sb.Append(". ");
             }
 
